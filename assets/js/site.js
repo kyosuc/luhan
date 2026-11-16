@@ -749,7 +749,10 @@ function createArtworkCard(artwork) {
         <span class="art-card__year">${artwork.year}</span>
         <h3 class="art-card__title">${escapeHtml(localized.title)}</h3>
         <p class="art-card__detail">${escapeHtml(localized.medium)}</p>
-        <p class="art-card__detail art-card__detail--dim">${escapeHtml(artwork.size)}</p>
+        <p class="art-card__detail art-card__detail--dim art-card__size">
+          <span>${escapeHtml(artwork.size)}</span>
+          ${artwork.red_dot ? '<span class="art-card__status-dot" aria-hidden="true"></span>' : ""}
+        </p>
       </span>
     </button>
   `;

@@ -292,7 +292,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2026/三足乌·何枝可依 Spirit Perch 2026 Oil on Canvas 70 x 50 cm.jpg",
       "sort_order": 2,
       "image_web": "assets/generated/works/web/spirit-perch-2026.jpg",
-      "image_thumb": "assets/generated/works/thumb/spirit-perch-2026.jpg"
+      "image_thumb": "assets/generated/works/thumb/spirit-perch-2026.jpg",
+      "red_dot": true
     },
     {
       "id": "kindred-spirit-2026",
@@ -672,7 +673,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2026/饲养光阴 Feeding on Time 2026 Oil on Wood 70 x 50 cm.jpg",
       "sort_order": 22,
       "image_web": "assets/generated/works/web/feeding-on-time-2026.jpg",
-      "image_thumb": "assets/generated/works/thumb/feeding-on-time-2026.jpg"
+      "image_thumb": "assets/generated/works/thumb/feeding-on-time-2026.jpg",
+      "red_dot": true
     },
     {
       "id": "sapphire-star-2026",
@@ -805,7 +807,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2026/爱浪 Tides of Love 2026 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 29,
       "image_web": "assets/generated/works/web/tides-of-love-2026.jpg",
-      "image_thumb": "assets/generated/works/thumb/tides-of-love-2026.jpg"
+      "image_thumb": "assets/generated/works/thumb/tides-of-love-2026.jpg",
+      "red_dot": true
     },
     {
       "id": "we-were-happy-then-2026",
@@ -881,7 +884,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/在未名的星光里 In the Unnamed Starlight 2025 Mixed Media on Wood 140 x 100 cm.jpg",
       "sort_order": 2,
       "image_web": "assets/generated/works/web/in-the-unnamed-starlight-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/in-the-unnamed-starlight-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/in-the-unnamed-starlight-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "incensed-vine-2025",
@@ -938,7 +942,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/流变的花冠 The Crown in Flux 2025 Oil on Canvas 120 x 80 cm.jpg",
       "sort_order": 5,
       "image_web": "assets/generated/works/web/the-crown-in-flux-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/the-crown-in-flux-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/the-crown-in-flux-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "toward-the-blooming-light-2025",
@@ -1033,7 +1038,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/沉默的盛装 Silent Regalia 2025 Oil on Wood 70 x 50 cm.jpg",
       "sort_order": 10,
       "image_web": "assets/generated/works/web/silent-regalia-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/silent-regalia-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/silent-regalia-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "of-the-night-unrecalled-2025",
@@ -1052,7 +1058,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/昨日不记凉夜 Of the Night Unrecalled 2025 Mixed Media on Canvas 60 x 50 cm.jpg",
       "sort_order": 11,
       "image_web": "assets/generated/works/web/of-the-night-unrecalled-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/of-the-night-unrecalled-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/of-the-night-unrecalled-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "a-winding-path-into-the-hidden-hour-2025",
@@ -1090,7 +1097,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/后焰 Afterglow 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 13,
       "image_web": "assets/generated/works/web/afterglow-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/afterglow-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/afterglow-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "angle-of-incidence-17-2025",
@@ -1128,7 +1136,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/蓝色福祉 Blue Benediction 2025 Mixed Media on Wood 40 x 40 cm.jpg",
       "sort_order": 15,
       "image_web": "assets/generated/works/web/blue-benediction-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/blue-benediction-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/blue-benediction-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "carbonized-graphite-hephaestus-2025",
@@ -1147,7 +1156,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/石墨碳化·赫淮斯托斯 Carbonized Graphite Hephaestus 2025 Mixed Media on Wood 40 x 40 cm.jpg",
       "sort_order": 16,
       "image_web": "assets/generated/works/web/carbonized-graphite-hephaestus-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/carbonized-graphite-hephaestus-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/carbonized-graphite-hephaestus-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "coolness-in-the-wind-2025",
@@ -1166,7 +1176,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/风中的清凉 Coolness in the Wind 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 17,
       "image_web": "assets/generated/works/web/coolness-in-the-wind-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/coolness-in-the-wind-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/coolness-in-the-wind-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "crimson-tears-2025",
@@ -1185,7 +1196,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/胭脂泪 Crimson Tears 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 18,
       "image_web": "assets/generated/works/web/crimson-tears-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/crimson-tears-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/crimson-tears-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "delayed-romance-2025",
@@ -1204,7 +1216,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/延迟的浪漫 Delayed Romance 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 19,
       "image_web": "assets/generated/works/web/delayed-romance-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/delayed-romance-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/delayed-romance-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "evening-breeze-2025",
@@ -1223,7 +1236,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/晚风 Evening Breeze 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 20,
       "image_web": "assets/generated/works/web/evening-breeze-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/evening-breeze-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/evening-breeze-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "every-face-you-ever-wanted-2025",
@@ -1242,7 +1256,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/你要的脸都给你 Every Face You Ever Wanted 2025 Mixed Media on Wood 40 x 40 cm.jpg",
       "sort_order": 21,
       "image_web": "assets/generated/works/web/every-face-you-ever-wanted-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/every-face-you-ever-wanted-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/every-face-you-ever-wanted-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "fervent-echo-2025",
@@ -1261,7 +1276,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/炽色回声 Fervent Echo 2025 Mixed Media on Wood 40 x 40 cm.jpg",
       "sort_order": 22,
       "image_web": "assets/generated/works/web/fervent-echo-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/fervent-echo-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/fervent-echo-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "how-does-a-gem-remember-itself-2025",
@@ -1280,7 +1296,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/宝石如何记得自己 How Does a Gem Remember Itself 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 23,
       "image_web": "assets/generated/works/web/how-does-a-gem-remember-itself-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/how-does-a-gem-remember-itself-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/how-does-a-gem-remember-itself-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "in-your-unknowing-2025",
@@ -1299,7 +1316,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/在你不知处 In Your Unknowing 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 24,
       "image_web": "assets/generated/works/web/in-your-unknowing-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/in-your-unknowing-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/in-your-unknowing-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "indulgence-2025",
@@ -1356,7 +1374,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/指尖的沙 Sand at My Fingertips 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 27,
       "image_web": "assets/generated/works/web/sand-at-my-fingertips-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/sand-at-my-fingertips-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/sand-at-my-fingertips-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "stellar-trace-2025",
@@ -1375,7 +1394,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/星痕 Stellar Trace 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 28,
       "image_web": "assets/generated/works/web/stellar-trace-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/stellar-trace-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/stellar-trace-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "the-lamp-of-memory-2025",
@@ -1394,7 +1414,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/回忆的灯盏 The Lamp of Memory 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 29,
       "image_web": "assets/generated/works/web/the-lamp-of-memory-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/the-lamp-of-memory-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/the-lamp-of-memory-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "the-last-puff-2025",
@@ -1470,7 +1491,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/谁把你的泪养成了海 Who Nurtured Your Tears into the Sea 2025 Mixed Media on Wood 40 x 40 cm.jpg",
       "sort_order": 33,
       "image_web": "assets/generated/works/web/who-nurtured-your-tears-into-the-sea-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/who-nurtured-your-tears-into-the-sea-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/who-nurtured-your-tears-into-the-sea-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "why-butterflies-aren-t-pink-2025",
@@ -1508,7 +1530,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/你的影子挡住了我 Your Shadow Obscured Me 2025 Oil on Wood 40 x 40 cm.jpg",
       "sort_order": 35,
       "image_web": "assets/generated/works/web/your-shadow-obscured-me-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/your-shadow-obscured-me-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/your-shadow-obscured-me-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "metamorphic-danse-2025",
@@ -1527,7 +1550,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/踊 Metamorphic Danse 2025 Oil on Wood 30 x 30 cm.jpg",
       "sort_order": 36,
       "image_web": "assets/generated/works/web/metamorphic-danse-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/metamorphic-danse-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/metamorphic-danse-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "bride-2025",
@@ -1546,7 +1570,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2025/新娘 Bride 2025 Mixed Media on Wood 29.5 x 29.5 cm.png",
       "sort_order": 37,
       "image_web": "assets/generated/works/web/bride-2025.jpg",
-      "image_thumb": "assets/generated/works/thumb/bride-2025.jpg"
+      "image_thumb": "assets/generated/works/thumb/bride-2025.jpg",
+      "red_dot": true
     },
     {
       "id": "shorebound-stone-2025",
@@ -1603,7 +1628,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2024/为我开一次花 Bloom Once for Me 2024 Oil on Canvas 100 x 80 cm.jpg",
       "sort_order": 2,
       "image_web": "assets/generated/works/web/bloom-once-for-me-2024.jpg",
-      "image_thumb": "assets/generated/works/thumb/bloom-once-for-me-2024.jpg"
+      "image_thumb": "assets/generated/works/thumb/bloom-once-for-me-2024.jpg",
+      "red_dot": true
     },
     {
       "id": "metamorphosis-in-silence-2024",
@@ -1641,7 +1667,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2024/迟到的牵绊 The Belated Bond 2024 Oil on Canvas 90 x 60 cm.jpg",
       "sort_order": 4,
       "image_web": "assets/generated/works/web/the-belated-bond-2024.jpg",
-      "image_thumb": "assets/generated/works/thumb/the-belated-bond-2024.jpg"
+      "image_thumb": "assets/generated/works/thumb/the-belated-bond-2024.jpg",
+      "red_dot": true
     },
     {
       "id": "when-my-night-meets-your-noon-2024",
@@ -1660,7 +1687,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2024/当我入夜你正午 When My Night Meets Your Noon 2024 Oil on Canvas 90 x 60 cm.jpg",
       "sort_order": 5,
       "image_web": "assets/generated/works/web/when-my-night-meets-your-noon-2024.jpg",
-      "image_thumb": "assets/generated/works/thumb/when-my-night-meets-your-noon-2024.jpg"
+      "image_thumb": "assets/generated/works/thumb/when-my-night-meets-your-noon-2024.jpg",
+      "red_dot": true
     },
     {
       "id": "at-the-moment-of-mind-2024",
@@ -1679,7 +1707,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2024/当心思 At the Moment of Mind 2024 Oil on Canvas 70 x 50 cm.jpg",
       "sort_order": 6,
       "image_web": "assets/generated/works/web/at-the-moment-of-mind-2024.jpg",
-      "image_thumb": "assets/generated/works/thumb/at-the-moment-of-mind-2024.jpg"
+      "image_thumb": "assets/generated/works/thumb/at-the-moment-of-mind-2024.jpg",
+      "red_dot": true
     },
     {
       "id": "love-ungiven-2024",
@@ -1774,7 +1803,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2023/在被遗忘的地方盛开 Blooming in a Forgotten Place 2023 Oil on Canvas 70 x 50 cm.jpg",
       "sort_order": 1,
       "image_web": "assets/generated/works/web/blooming-in-a-forgotten-place-2023.jpg",
-      "image_thumb": "assets/generated/works/thumb/blooming-in-a-forgotten-place-2023.jpg"
+      "image_thumb": "assets/generated/works/thumb/blooming-in-a-forgotten-place-2023.jpg",
+      "red_dot": true
     },
     {
       "id": "long-echo-2023",
@@ -1812,7 +1842,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2023/魁之花 Queen of Flowers 2023 Oil on Canvas 70 x 50 cm.jpg",
       "sort_order": 3,
       "image_web": "assets/generated/works/web/queen-of-flowers-2023.jpg",
-      "image_thumb": "assets/generated/works/thumb/queen-of-flowers-2023.jpg"
+      "image_thumb": "assets/generated/works/thumb/queen-of-flowers-2023.jpg",
+      "red_dot": true
     },
     {
       "id": "mimosa-2023",
@@ -1831,7 +1862,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2023/含羞草 Mimosa 2023 Oil on Canvas 50 x 40 cm.jpg",
       "sort_order": 4,
       "image_web": "assets/generated/works/web/mimosa-2023.jpg",
-      "image_thumb": "assets/generated/works/thumb/mimosa-2023.jpg"
+      "image_thumb": "assets/generated/works/thumb/mimosa-2023.jpg",
+      "red_dot": true
     },
     {
       "id": "the-honey-whisperer-2023",
@@ -1850,7 +1882,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2023/密语者 The Honey Whisperer 2023 Oil on Canvas 50 x 40 cm.jpg",
       "sort_order": 5,
       "image_web": "assets/generated/works/web/the-honey-whisperer-2023.jpg",
-      "image_thumb": "assets/generated/works/thumb/the-honey-whisperer-2023.jpg"
+      "image_thumb": "assets/generated/works/thumb/the-honey-whisperer-2023.jpg",
+      "red_dot": true
     },
     {
       "id": "the-red-necklace-and-the-flower-sphere-2023",
@@ -1869,7 +1902,8 @@ window.LUHAN_SITE_DATA = {
       "source_path": "作品_整理后/2023/红链与花球 The Red Necklace and the Flower Sphere 2023 Oil on Canvas 50 x 40 cm.jpg",
       "sort_order": 6,
       "image_web": "assets/generated/works/web/the-red-necklace-and-the-flower-sphere-2023.jpg",
-      "image_thumb": "assets/generated/works/thumb/the-red-necklace-and-the-flower-sphere-2023.jpg"
+      "image_thumb": "assets/generated/works/thumb/the-red-necklace-and-the-flower-sphere-2023.jpg",
+      "red_dot": true
     }
   ],
   "meta": {

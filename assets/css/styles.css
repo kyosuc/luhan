@@ -759,6 +759,22 @@ body[data-page="home"] .site-header {
   color: var(--text-dim);
 }
 
+.art-card__size {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.art-card__status-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #d90429;
+  box-shadow: 0 0 0 2px rgb(217 4 41 / 12%);
+}
+
 .scale-stack {
   gap: 26px;
   margin-top: 36px;
