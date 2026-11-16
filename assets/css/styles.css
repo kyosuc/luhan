@@ -773,6 +773,20 @@ body[data-page="home"] .site-header {
   border-radius: 50%;
   background: #d90429;
   box-shadow: 0 0 0 2px rgb(217 4 41 / 12%);
+  transition: opacity var(--transition-medium), transform var(--transition-medium);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .art-card__status-dot {
+    opacity: 0;
+    transform: scale(0.68);
+  }
+
+  .art-card:hover .art-card__status-dot,
+  .art-card:focus-visible .art-card__status-dot {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .scale-stack {
