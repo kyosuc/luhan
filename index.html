@@ -56,5 +56,34 @@
         </div>
       </div>
     </footer>
+<script>
+(() => {
+ // Counts only the homepage. No IP, cookie, referrer, or fingerprint is sent.
+ if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
+     new URLSearchParams(location.search).get('stats') === 'off') return;
+ const endpoint = 'https://whisperer-visit-counter.kyosuc.chatgpt.site/collect/home';
+ const send = () => {
+  if(document.visibilityState!=='visible')return;
+  document.removeEventListener('visibilitychange',send);
+  setTimeout(() => {
+   if(document.visibilityState!=='visible'){document.addEventListener('visibilitychange',send);return;}
+   let id='-';
+   try {
+    const key='luhan_home_count_daily_v1';
+    const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+    const old=localStorage.getItem(key);
+    if(old && old.startsWith(day+':') && /^[a-f0-9]{32}$/.test(old.slice(11))) id=old.slice(11);
+    else {
+     const next=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+     localStorage.setItem(key,day+':'+next);id=next;
+    }
+   } catch {}
+   fetch(endpoint,{method:'POST',body:'v1:'+id,keepalive:true,credentials:'omit',
+     referrerPolicy:'no-referrer'}).catch(()=>{});
+  },1200);
+ };
+ document.addEventListener('visibilitychange',send);send();
+})();
+</script>
   </body>
 </html>
