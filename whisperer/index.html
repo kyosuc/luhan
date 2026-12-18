@@ -935,6 +935,11 @@ function wingStudy(){
 wingStudy()
 // West-facing entrance and north-facing office look into separate visible
 // parts of a wide autumn lawn. Every near field point is in world space.
+// The park lane runs crosswise between the gallery and the far lawn.
+// Keep it separate from the paved footpath outside the glazed front door.
+const parkLaneWidth=3.38
+const parkLaneZ=x=>15.62+.72*sin((x+4)*.029)
+const onParkLane=(x,z)=>Math.abs(z-parkLaneZ(x))<parkLaneWidth/2+.24
 function lawn(office){
  const pt=(d,y,u)=>office?[-3.72+u,y,5.78+d]:[-9.04-d,y,.06+u]
  const tc=(px,pz)=>office?[pz-5.78,px+3.72]:[-9.04-px,pz-.06]
@@ -1041,7 +1046,8 @@ function lawn(office){
  // screen overlay. Horizontal motion reveals real changes in overlap.
  for(let i=0;i<1680;i++){
   const d=.55+16.8*hash(i,6)**1.75,u=(hash(i,7)-.5)*(12+d*.64)
-  if((!office&&(d<.61||nearRoad(d,u,.10)))||(office&&u<-5.18))continue
+  const point=pt(d,0,u)
+  if((!office&&(d<.61||nearRoad(d,u,.10)))||(office&&u<-5.18)||onParkLane(point[0],point[2]))continue
   const j=hash(i,12),hh=(.052+.22*j**2)*(1-.34*ss(7,16,d)),k=[0xa99c59,0x948749,0x9b9556,0xc2a96a,0xb3a472,0x777e47,0x8c894c][i%7]
   for(let n=0;n<3;n++){
    const a=hash(i,n+41)*pi*2,w=.012+.014*hash(i,n*2+10),h=hh*(.62+hash(i,n+2)*.5),bend=.028+.034*j
@@ -1057,7 +1063,8 @@ function lawn(office){
  // remains long, open lawn and no silhouette blocks the horizon.
  for(let i=0;i<860;i++){
   const side=i%2?1:-1,d=.72+9.1*hash(i,90),u=side*(1.72+3.75*hash(i,91)+.19*sin(d))
-  if((office&&u< -5.20)||nearRoad(d,u,.10))continue
+  const point=pt(d,0,u)
+  if((office&&u< -5.20)||nearRoad(d,u,.10)||onParkLane(point[0],point[2]))continue
   const y=lawnY-.005, h=.043+.20*hash(i,92)**1.4
   const a=hash(i,93)*2*pi, dx=sin(a)*.021,dz=cos(a)*.021
   const c=[0x86884a,0xac9f5e,0xbeaa6b,0x9a8b56,0x7d804a,0xa99963][i%6]
@@ -1098,7 +1105,54 @@ function lawn(office){
  if(!office){
   tree(6.55,-2.35,1.22,11);tree(11.9,5.7,1.0,28);tree(23.4,-9.6,1.12,35)
  }else{
-  tree(4.6,-3.95,.99,49);tree(10,4.2,1.11,65);tree(21.3,7.9,.98,70)
+  tree(4.6,-3.95,.99,49);tree(13.45,4.2,1.11,65);tree(21.3,7.9,.98,70)
+  // Low-contrast asphalt bounded by two narrow stone margins. All surfaces
+  // sit above the terrain and move in perspective with the 3D camera.
+  const half=parkLaneWidth/2
+  for(let i=0;i<111;i++){
+   const x=-62+i,xx=x+1,mid=parkLaneZ(x),next=parkLaneZ(xx)
+   const point=(d,y,u)=>[d-5.78,y,u+3.72]
+   const quad=(d0,d1,y0,y1,color,grade=1)=>{
+    const a=point(mid+d0,y0,x),b=point(mid+d1,y1,x),c=point(next+d0,y0,xx),d=point(next+d1,y1,xx)
+    tri(a,b,c,color,grade);tri(b,d,c,color,grade)
+   }
+   const edge=ss(28,57,Math.abs(x)),shade=.94+.09*noise(x*.24,1.65)
+   const asphalt=new T.Color(0x747976).lerp(new T.Color(0x9e975e),edge*.70)
+   quad(-half,0,lawnY+.024,lawnY+.030,asphalt,shade)
+   quad(0,half,lawnY+.030,lawnY+.024,asphalt,shade*.97)
+   const curb=new T.Color(0xaca99a).lerp(new T.Color(0x9e975e),edge*.71)
+   quad(-half-.14,-half,lawnY+.018,lawnY+.046,curb,.9)
+   quad(half,half+.14,lawnY+.046,lawnY+.018,curb,.83)
+  }
+  // The park's distant open-sided glamping shelters, not pasted photographs.
+  // Local coordinates are depth / height / width from the office glazing.
+  function canopy(d,u,w,depth,h,a){
+   const pp=(ac,y,bc)=>[d+bc*cos(a)+ac*sin(a),lawnY+y,u+ac*cos(a)-bc*sin(a)]
+   const cloth=[0xf1eddf,0xe6e1d3,0xf5efe4,0xd4d0c4]
+   const eave=h*.67,wide=w/2,long=depth/2
+   for(const side of [-1,1]){
+    for(let i=0;i<12;i++){
+     const v=-1+2*i/12,t=-1+2*(i+1)/12
+     const ridge=v=>pp(0,h-.065*(1-v*v),v*long*.86)
+     const hem=v=>pp(side*wide,eave-.22*(1-v*v),v*long)
+     const m=cloth[side<0?0:1],k=1-.060*(1-v*v)
+     tri(ridge(v),hem(v),ridge(t),m,k);tri(ridge(t),hem(v),hem(t),m,k*.985)
+    }
+   }
+   for(const end of [-1,1]){
+    const ridge=pp(0,h,end*long*.86),tip=pp(0,eave+.47,end*long)
+    for(const side of [-1,1]){
+     const corner=pp(side*wide,eave,end*long)
+     tri(ridge,corner,tip,cloth[end<0?2:3],.95)
+     const base=pp(side*wide*.96,0,end*long*.96)
+     rod(...pt(...base),...pt(...corner),.033,.019,0x9f9580)
+    }
+    const post=pp(0,0,end*long*.86)
+    rod(...pt(...post),...pt(...ridge),.043,.031,0xa39a84)
+   }
+  }
+  canopy(18.9,-8.25,4.02,3.55,2.50,-.22)
+  canopy(23.5,-11.65,4.55,3.96,2.72,.24)
  }
  plantMesh()
 }
