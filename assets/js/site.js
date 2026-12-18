@@ -141,7 +141,7 @@ const EXHIBITION_RECORDS = [
       zh: "璐汗在 2025 年北京「古典粉 II」中的个人展览。"
     },
     href: "whisperer/",
-    linkLabel: { en: "Enter the 3D exhibition", zh: "进入 3D 展厅" },
+    posterLinkLabel: { en: "The Secret Whisperer: enter the online exhibition", zh: "《密语者》：进入线上展厅" },
     details: [
       {
         label: { en: "Gallery", zh: "画廊" },
@@ -1062,7 +1062,7 @@ function renderExhibitionsPage() {
           <p class="about-copy exhibition-lead">${escapeHtml(getExhibitionValue(record.lead))}</p>
           <div class="exhibition-info-list">${detailsMarkup}</div>
           ${scheduleMarkup ? `<div class="exhibition-schedule-list">${scheduleMarkup}</div>` : ""}
-          ${record.href ? `<a href="${escapeHtml(basePath(record.href))}">${escapeHtml(getExhibitionValue(record.linkLabel))}</a>` : ""}
+          ${record.href && !record.posterLinkLabel ? `<a href="${escapeHtml(basePath(record.href))}">${escapeHtml(getExhibitionValue(record.linkLabel))}</a>` : ""}
         </div>
       </section>
     `;
@@ -1085,9 +1085,13 @@ function renderExhibitionsPage() {
       mediaStage.innerHTML = images.map((image, index) => {
         const loading = index === 0 ? "eager" : "lazy";
         const fetchPriority = index === 0 ? "high" : "auto";
+        const picture = `<img src="${encodeURI(basePath(image.src))}" alt="${escapeHtml(getExhibitionValue(image.alt))}" loading="${loading}" fetchpriority="${fetchPriority}">`;
+        const posterHref = record.posterLinkLabel && record.href && index === 0
+          ? escapeHtml(basePath(record.href))
+          : "";
         return `
           <figure class="exhibition-media-frame${index === currentIndex ? " is-active" : ""}" data-exhibition-media-slide data-exhibition-media-ratio="${image.ratio || ""}" aria-hidden="${index === currentIndex ? "false" : "true"}">
-            <img src="${encodeURI(basePath(image.src))}" alt="${escapeHtml(getExhibitionValue(image.alt))}" loading="${loading}" fetchpriority="${fetchPriority}">
+            ${posterHref ? `<a href="${posterHref}" aria-label="${escapeHtml(getExhibitionValue(record.posterLinkLabel))}" style="position:absolute;inset:0;display:grid;place-items:center;outline-offset:-3px">${picture}</a>` : picture}
           </figure>
         `;
       }).join("");
@@ -1123,7 +1127,7 @@ function renderExhibitionsPage() {
       }, 5200);
     };
 
-    if (mediaStage) {
+    if (mediaStage && !record.posterLinkLabel) {
       mediaStage.onclick = () => {
         advanceMedia();
         startMediaTimer();
