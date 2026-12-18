@@ -137,22 +137,32 @@ const EXHIBITION_RECORDS = [
     preserveImageRatio: true,
     title: { en: "The Secret Whisperer", zh: "密语者" },
     lead: {
-      en: "An interactive reconstruction of Lu Han’s exhibition room in Classical Fans II, Beijing, 2025.",
-      zh: "璐汗在 2025 年北京「古典粉 II」中的个人展厅。在线自由漫游，近看作品。"
+      en: "Lu Han’s exhibition in Classical Fans II, Beijing, 2025.",
+      zh: "璐汗在 2025 年北京「古典粉 II」中的个人展览。"
     },
     href: "whisperer/",
     linkLabel: { en: "Enter the 3D exhibition", zh: "进入 3D 展厅" },
     details: [
       {
-        label: { en: "Project", zh: "项目" },
-        value: { en: "Online exhibition", zh: "线上展览" }
+        label: { en: "Gallery", zh: "画廊" },
+        value: { en: "Line Gallery", zh: "玉兰堂 Line Gallery" }
+      },
+      {
+        label: { en: "Venue", zh: "地点" },
+        value: { en: "Hi Art Center\nBlock B36-B, Hengtong Business Park, 10 Jiuxianqiao Road, Chaoyang District, Beijing", zh: "Hi 艺术中心\n北京市朝阳区酒仙桥10号恒通商务园\nB36-B座" }
+      }
+    ],
+    schedule: [
+      {
+        label: { en: "Exhibition Dates", zh: "展期" },
+        date: { en: "November 22 – December 23, 2025", zh: "2025年11月22日至12月23日" }
       }
     ],
     images: [
       {
-        src: "whisperer/057-wall.jpg",
-        alt: { en: "A painting from The Secret Whisperer", zh: "《密语者》展厅中的花冠人像" },
-        ratio: "685 / 960"
+        src: "assets/generated/exhibitions/the-secret-whisperer-2025/poster.jpg",
+        alt: { en: "Official poster for The Secret Whisperer at Classical Fans II, Beijing, 2025", zh: "璐汗《密语者》官方海报，古典粉 II，北京，2025" },
+        ratio: "1280 / 1752"
       }
     ]
   },
@@ -1051,8 +1061,8 @@ function renderExhibitionsPage() {
           <h1 class="exhibition-title">${escapeHtml(getExhibitionValue(record.title))}</h1>
           <p class="about-copy exhibition-lead">${escapeHtml(getExhibitionValue(record.lead))}</p>
           <div class="exhibition-info-list">${detailsMarkup}</div>
-          ${record.href ? `<a href="${escapeHtml(basePath(record.href))}">${escapeHtml(getExhibitionValue(record.linkLabel))}</a>` : ""}
           ${scheduleMarkup ? `<div class="exhibition-schedule-list">${scheduleMarkup}</div>` : ""}
+          ${record.href ? `<a href="${escapeHtml(basePath(record.href))}">${escapeHtml(getExhibitionValue(record.linkLabel))}</a>` : ""}
         </div>
       </section>
     `;

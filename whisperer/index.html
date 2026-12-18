@@ -53,13 +53,15 @@ body.solo #lookpad{display:none}
 @media(max-height:500px){#lookpad{height:100px;bottom:max(86px,calc(env(safe-area-inset-bottom) + 68px))}}
 #gateNotice{position:fixed;z-index:1;top:calc(max(24px,env(safe-area-inset-top)) + 104px);left:50%;transform:translateX(-50%);padding:8px 14px;border:1px solid #fff4;border-radius:20px;background:#15191dde;color:#fff;font-size:14px;letter-spacing:.4px;white-space:nowrap;pointer-events:none}
 /* Quiet exhibition HUD, based on the 2025 printed poster. */
+@font-face{font-family:"Whisperer Song";src:url("./exhibition-song.woff") format("woff");font-style:normal;font-weight:400 700;font-display:swap}
+
 header{align-items:flex-start;gap:8px;padding: max(21px,env(safe-area-inset-top)) max(16px,4vw) 40px;background:linear-gradient(#101219bf,#10121955 70%,transparent)}
 #posterMark{min-width:0;font:500 13px/1.26 Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif;text-shadow:0 1px 5px #090a10,0 1px 10px #090a1080}
-#posterMark strong{display:block;color:#fffbf6;font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;font-weight:700;font-size:clamp(23px,6.8vw,32px);letter-spacing:.16em;line-height:1.04}
+#posterMark strong{display:block;color:#fffbf6;font-family:"Whisperer Song","Noto Serif SC","Songti SC",SimSun,serif;font-weight:500;font-size:clamp(23px,6.8vw,32px);letter-spacing:.16em;line-height:1.04}
 #posterMark small{display:block;margin:4px 0 0;font:500 clamp(11px,3vw,15px)/1.14 Georgia,"Times New Roman",serif;color:#f5bacd;letter-spacing:.04em}
-#posterMark .artist{margin:6px 0 0;color:#fffbf6;letter-spacing:.10em;font-size:13px;font-weight:600}
+#posterMark .artist{font-family:"Whisperer Song","Noto Serif SC","Songti SC",SimSun,serif;margin:6px 0 0;color:#fffbf6;letter-spacing:.10em;font-size:13px;font-weight:600}
 #posterMark .artist em{font:500 12px Georgia,serif;color:#f5bacd;font-style:normal;margin-left:5px}
-#posterMark .edition{margin:5px 0 0;letter-spacing:.05em;color:#eee7df;font-size:11px}
+#posterMark .edition{font-family:"Whisperer Song","Noto Serif SC","Songti SC",SimSun,serif;margin:5px 0 0;letter-spacing:.05em;color:#eee7df;font-size:11px}
 #posterMark .dates{margin:2px 0 0;color:#f5bacd;white-space:nowrap;letter-spacing:.10em;font-size:13px;font-variant-numeric:lining-nums tabular-nums}
 #headActions{display:flex;flex:none;gap:6px;white-space:nowrap;align-items:flex-start}
 #headActions button{margin:0;padding:8px 9px}
