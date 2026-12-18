@@ -1102,8 +1102,38 @@ function lawn(office){
    }
   }
  }
+ // The park's distant open-sided glamping shelters, not pasted photographs.
+ // Local coordinates are depth / height / width relative to the selected exterior view.
+ function canopy(d,u,w,depth,h,a){
+  const pp=(ac,y,bc)=>[d+bc*cos(a)+ac*sin(a),lawnY+y,u+ac*cos(a)-bc*sin(a)]
+  const cloth=[0xf1eddf,0xe6e1d3,0xf5efe4,0xd4d0c4]
+  const eave=h*.67,wide=w/2,long=depth/2
+  for(const side of [-1,1]){
+   for(let i=0;i<12;i++){
+    const v=-1+2*i/12,t=-1+2*(i+1)/12
+    const ridge=v=>pp(0,h-.065*(1-v*v),v*long*.86)
+    const hem=v=>pp(side*wide,eave-.22*(1-v*v),v*long)
+    const m=cloth[side<0?0:1],k=1-.060*(1-v*v)
+    tri(ridge(v),hem(v),ridge(t),m,k);tri(ridge(t),hem(v),hem(t),m,k*.985)
+   }
+  }
+  for(const end of [-1,1]){
+   const ridge=pp(0,h,end*long*.86),tip=pp(0,eave+.47,end*long)
+   for(const side of [-1,1]){
+    const corner=pp(side*wide,eave,end*long)
+    tri(ridge,corner,tip,cloth[end<0?2:3],.95)
+    const base=pp(side*wide*.96,0,end*long*.96)
+    rod(...pt(...base),...pt(...corner),.033,.019,0x9f9580)
+   }
+   const post=pp(0,0,end*long*.86)
+   rod(...pt(...post),...pt(...ridge),.043,.031,0xa39a84)
+  }
+ }
  if(!office){
   tree(6.55,-2.35,1.22,11);tree(11.9,5.7,1.0,28);tree(23.4,-9.6,1.12,35)
+  // Seen head-on through the front glass, on the green beyond the first bend.
+  canopy(24.8,2.4,3.98,3.52,2.44,-.33)
+  canopy(28.6,6.35,4.16,3.83,2.64,.20)
  }else{
   tree(4.6,-3.95,.99,49);tree(13.45,4.2,1.11,65);tree(21.3,7.9,.98,70)
   // Low-contrast asphalt bounded by two narrow stone margins. All surfaces
@@ -1123,33 +1153,6 @@ function lawn(office){
    const curb=new T.Color(0xaca99a).lerp(new T.Color(0x9e975e),edge*.71)
    quad(-half-.14,-half,lawnY+.018,lawnY+.046,curb,.9)
    quad(half,half+.14,lawnY+.046,lawnY+.018,curb,.83)
-  }
-  // The park's distant open-sided glamping shelters, not pasted photographs.
-  // Local coordinates are depth / height / width from the office glazing.
-  function canopy(d,u,w,depth,h,a){
-   const pp=(ac,y,bc)=>[d+bc*cos(a)+ac*sin(a),lawnY+y,u+ac*cos(a)-bc*sin(a)]
-   const cloth=[0xf1eddf,0xe6e1d3,0xf5efe4,0xd4d0c4]
-   const eave=h*.67,wide=w/2,long=depth/2
-   for(const side of [-1,1]){
-    for(let i=0;i<12;i++){
-     const v=-1+2*i/12,t=-1+2*(i+1)/12
-     const ridge=v=>pp(0,h-.065*(1-v*v),v*long*.86)
-     const hem=v=>pp(side*wide,eave-.22*(1-v*v),v*long)
-     const m=cloth[side<0?0:1],k=1-.060*(1-v*v)
-     tri(ridge(v),hem(v),ridge(t),m,k);tri(ridge(t),hem(v),hem(t),m,k*.985)
-    }
-   }
-   for(const end of [-1,1]){
-    const ridge=pp(0,h,end*long*.86),tip=pp(0,eave+.47,end*long)
-    for(const side of [-1,1]){
-     const corner=pp(side*wide,eave,end*long)
-     tri(ridge,corner,tip,cloth[end<0?2:3],.95)
-     const base=pp(side*wide*.96,0,end*long*.96)
-     rod(...pt(...base),...pt(...corner),.033,.019,0x9f9580)
-    }
-    const post=pp(0,0,end*long*.86)
-    rod(...pt(...post),...pt(...ridge),.043,.031,0xa39a84)
-   }
   }
   canopy(18.9,-8.25,4.02,3.55,2.50,-.22)
   canopy(23.5,-11.65,4.55,3.96,2.72,.24)
