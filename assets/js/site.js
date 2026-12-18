@@ -133,6 +133,30 @@ const HOME_NAME_COLOR_PALETTE = [
 
 const EXHIBITION_RECORDS = [
   {
+    id: "the-secret-whisperer-2025",
+    preserveImageRatio: true,
+    title: { en: "The Secret Whisperer", zh: "密语者" },
+    lead: {
+      en: "An interactive reconstruction of Lu Han’s exhibition room in Classical Fans II, Beijing, 2025.",
+      zh: "璐汗在 2025 年北京「古典粉 II」中的个人展厅。在线自由漫游，近看作品。"
+    },
+    href: "whisperer/",
+    linkLabel: { en: "Enter the 3D exhibition", zh: "进入 3D 展厅" },
+    details: [
+      {
+        label: { en: "Project", zh: "项目" },
+        value: { en: "Online exhibition", zh: "线上展览" }
+      }
+    ],
+    images: [
+      {
+        src: "whisperer/057-wall.jpg",
+        alt: { en: "A painting from The Secret Whisperer", zh: "《密语者》展厅中的花冠人像" },
+        ratio: "685 / 960"
+      }
+    ]
+  },
+  {
     id: "shanghai-art021-2026",
     preserveImageRatio: true,
     title: {
@@ -1027,6 +1051,7 @@ function renderExhibitionsPage() {
           <h1 class="exhibition-title">${escapeHtml(getExhibitionValue(record.title))}</h1>
           <p class="about-copy exhibition-lead">${escapeHtml(getExhibitionValue(record.lead))}</p>
           <div class="exhibition-info-list">${detailsMarkup}</div>
+          ${record.href ? `<a href="${escapeHtml(basePath(record.href))}">${escapeHtml(getExhibitionValue(record.linkLabel))}</a>` : ""}
           ${scheduleMarkup ? `<div class="exhibition-schedule-list">${scheduleMarkup}</div>` : ""}
         </div>
       </section>
