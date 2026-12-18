@@ -2,34 +2,20 @@
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#20232a;color:white;font:13px system-ui;overflow:hidden}canvas{display:block}header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:24px max(22px,4vw);pointer-events:none;text-shadow:0 1px 5px #0008}header{top:0;background:linear-gradient(#10121890,transparent);padding-top:max(22px,env(safe-area-inset-top))}footer{bottom:0;background:linear-gradient(transparent,#1011147a);padding-bottom:max(27px,env(safe-area-inset-bottom))}strong{font:22px Georgia,Songti SC,serif;letter-spacing:4px}small{display:block;font:11px Georgia,serif;letter-spacing:2px;margin-top:6px;color:#ffdee2}button,#stick{pointer-events:auto;background:#191c2270;color:white;border:1px solid #fff6;border-radius:30px;font:12px system-ui;padding:10px 14px;cursor:pointer}button+button{margin-left:7px}#stick{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#12151b55 55%,#ffffff20 56%,#12151b44 62%)}i{background:#fff9;border:1px solid white;border-radius:50%;width:39px;height:39px;box-shadow:0 2px 12px #0003}#hint{text-align:right;letter-spacing:1px;line-height:2}#note{position:fixed;top:16%;left:50%;transform:translateX(-50%);border-radius:20px;padding:9px 15px;background:#12141ade;white-space:nowrap;pointer-events:none}#note:empty{display:none}@media(max-width:520px){header{padding-inline:15px}button{padding:9px}strong{font-size:18px}small{letter-spacing:1px}#hint{font-size:11px}}
 
-#inspect{position:fixed;bottom:max(48px,9vh);left:50%;transform:translateX(-50%);background:#181816d9;min-height:44px;white-space:nowrap;box-shadow:0 3px 18px #0003}
-#inspect:active,button:active{background:#766457}
+button:active{background:#766457}
 dialog{position:fixed;inset:0;border:none;background:#141412;color:#efece5;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:max(68px,calc(env(safe-area-inset-top) + 54px)) 16px max(28px,env(safe-area-inset-bottom));overflow:hidden}
 dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px;justify-items:center;align-items:center}
 dialog img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 12px 38px #0009}
 dialog button{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px;min-height:44px;font-size:14px}
-#caption{font-size:12px;color:#c8c3bb;letter-spacing:1px}
-@media(max-width:490px){#inspect{left:auto;right:22px;transform:none;bottom:54px}}
-@media(max-height:620px){footer{padding-bottom:12px}header{padding-top:10px}#inspect{bottom:32px}}
+@media(max-height:620px){footer{padding-bottom:12px}header{padding-top:10px}}
 @media(max-width:365px){header{padding-inline:10px}header small{font-size:10px;letter-spacing:0}header button{padding:9px 7px;font-size:11px}header>div{white-space:nowrap}header strong{font-size:16px}}
 
 header{background:linear-gradient(#0b1018ab,transparent);padding-bottom:40px}
 #view{position:fixed;left:clamp(16px,4vw,80px);top:calc(max(24px,env(safe-area-inset-top)) + 61px);background:#191c2299;color:#fff;border:1px solid #ffffff68;border-radius:22px;padding:9px 14px;font:12px system-ui;max-width:135px}
-#swap{left:16px;right:auto;margin:0}
-#caption{text-align:center;line-height:1.6}
 dialog{background:#101218}
-dialog img{cursor:zoom-in;touch-action:pinch-zoom}
-dialog img.zoom{cursor:zoom-out;max-height:none;max-width:none;object-fit:contain;box-shadow:none}
-#frame{display:flex;width:100%;height:100%;min-height:0;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}
-#frame img{margin:auto;flex:none;touch-action:pan-x pan-y}
 @media(max-width:530px){#view{top:calc(max(22px,env(safe-area-inset-top)) + 55px);left:15px}#hint{font-size:12px}}
 @media(max-height:460px){#view{top:66px}#stick{width:84px;height:84px}dialog{padding-top:57px;padding-bottom:8px}}
-body.solo #stick{display:none}
-body.solo footer{justify-content:center;min-height:77px;padding:31px 12px max(16px,env(safe-area-inset-bottom))}
-body.solo #hint{text-align:center;font-size:13px;letter-spacing:.25px;line-height:1.55}
-body.solo #inspect{left:50%;right:auto;transform:translateX(-50%);bottom:max(66px,calc(env(safe-area-inset-bottom) + 52px))}
 #mode{position:fixed;right:clamp(16px,4vw,80px);top:calc(max(24px,env(safe-area-inset-top)) + 61px);min-height:36px;font-size:12px}
-#step{position:fixed;left:0;top:0;width:25px;height:16px;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 8px #fff3;pointer-events:none}
 @media(max-width:530px){#mode{top:calc(max(22px,env(safe-area-inset-top)) + 55px);right:15px}}
 @media(max-height:460px){#mode{top:66px}}
 html,body{overscroll-behavior:none;overflow:hidden}
@@ -48,7 +34,6 @@ footer{padding-left:max(38px,calc(env(safe-area-inset-left) + 26px));padding-bot
 #lookpad::before{content:'';position:absolute;inset:0;border:1px solid #fff2;border-radius:31px;background:radial-gradient(ellipse at 50% 80%,#10141c23,transparent 74%);pointer-events:none}
 #lookpad[data-active]::before{border-color:#fff6;background:#13182120}
 #lookpad[data-active]{cursor:grabbing}
-body.solo #lookpad{display:none}
 @media(min-width:700px) and (hover:hover) and (pointer:fine){#lookpad{right:max(50px,5vw);bottom:113px}#lookpad:not(:hover):not([data-active]) span{opacity:.55}}
 @media(max-height:500px){#lookpad{height:100px;bottom:max(86px,calc(env(safe-area-inset-bottom) + 68px))}}
 #gateNotice{position:fixed;z-index:1;top:calc(max(24px,env(safe-area-inset-top)) + 104px);left:50%;transform:translateX(-50%);padding:8px 14px;border:1px solid #fff4;border-radius:20px;background:#15191dde;color:#fff;font-size:14px;letter-spacing:.4px;white-space:nowrap;pointer-events:none}
@@ -89,15 +74,13 @@ header{align-items:flex-start;gap:8px;padding: max(21px,env(safe-area-inset-top)
 
 #moveControl{position:relative;pointer-events:none}
 .control-caption{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);color:#fffB;font:500 11px/1.1 system-ui;letter-spacing:.13em;text-shadow:0 1px 5px #111c;white-space:nowrap;pointer-events:none}
-body.solo #moveControl{display:none}
 .fieldPhoto{right:max(16px,4vw,env(safe-area-inset-right));top:var(--field-baseline,112px);width:clamp(64px,21vw,96px);transform:translate(calc(100% + 28px),-100%);box-shadow:0 2px 6px #0004}
 .fieldPhoto[data-active]{transform:translate(0,-100%)}
 @media(max-height:460px){.fieldPhoto{top:var(--field-baseline,100px);width:68px}.control-caption{bottom:-16px}}
 </style><body><header><div id="posterMark"><strong>密语者</strong><small lang="en">The Secret Whisperer</small><p class="artist">璐汗 <em lang="en">Lu Han</em></p><p class="edition">古典粉 II · 北京玉兰堂</p><p class="dates" aria-label="2025年11月22日至12月23日">2025 · 11/22–12/23</p></div><div id="headActions"><button id="lock">平视已锁</button><button id="home">回入口</button></div></header>
-<div id="step" hidden aria-hidden="true"></div><footer><div id="moveControl"><div id="stick" role="region" aria-label="左手移动摇杆"><i></i></div><b class="control-caption" aria-hidden="true">移动</b></div></footer><div id="note">正在载入展厅</div>
+<footer><div id="moveControl"><div id="stick" role="region" aria-label="左手移动摇杆"><i></i></div><b class="control-caption" aria-hidden="true">移动</b></div></footer><div id="note">正在载入展厅</div>
 <div id="gateNotice" role="status" hidden>仅开放第一厅参观</div><div id="officeNotice" role="status" hidden>办公区暂不开放</div>
-<div id="lookpad" role="region" aria-label="右手转向触控区"><b class="control-caption" aria-hidden="true">转向</b></div><button id="inspect" hidden>＋　查看作品</button>
-<dialog aria-label="作品大图"><button id="dismiss">关闭　×</button><button style="left:50%;right:auto;transform:translateX(-50%);font-size:12px" id="fragment" hidden>花冠局部</button><button id="swap" hidden></button><div id="frame"><img alt="作品实拍" draggable="false"></div><div id="caption"></div></dialog>
+<div id="lookpad" role="region" aria-label="右手转向触控区"><b class="control-caption" aria-hidden="true">转向</b></div>
 
 <button id="fieldPhoto" class="fieldPhoto" type="button" aria-hidden="true" tabindex="-1"><img alt="" draggable="false"></button>
 <dialog id="fieldViewer" aria-label="展览现场照片"><button id="fieldClose" type="button" aria-label="关闭照片，点屏幕任意处" autofocus><img alt="" draggable="false"></button></dialog>
@@ -245,7 +228,7 @@ function solid(c){
 const box=(x,y,z,w,h,d,c,a)=>{let o=mesh(solid(c),vm,x,y,z,a);o.scale.set(w,h,d);return o}
 const H=3.85,L=-3,R=3,F=1.45,B=-10.35,D=-9.34,C=-7.35,spots=[]
 const gateDepth=.38,farGate=[-7.40,-4.75],farWall=13.45,farMin=-9.15,farMax=-.6
-const works=[],shadows=[]
+const shadows=[]
 const photos={...{"14": ["room04", 505, 757, 88, 132, false], "13": ["room05hd", 2099, 3145, 335, 502, true, "room05"], "12": ["room06hd", 1608, 2409, 323, 484, true, "room06"], "11": ["room07", 1555, 1944, 69, 83, true], "10": ["room08", 314, 392, 88, 106, false], "0": ["room09hd", 1850, 2217, 297, 356, true, "room09"], "1": ["room10", 2134, 2988, 89, 114, true], "7": ["room11hd", 796, 1194, 218, 327, true, "room11"], "8": ["room12hd", 2124, 2972, 288, 403, true, "room12"], "9": ["room13hd", 2113, 2962, 336, 471, true, "room13"], "2": ["room14", 403, 403, 54, 54, false], "3": ["room15hd", 782, 782, 366, 366, true, "room15"], "4": ["room16", 2377, 2377, 44, 44, true], "5": ["room17", 2324, 2324, 44, 44, true], "6": ["room18", 2390, 2390, 38, 38, true]},17:['048',2022,2426,860,1040],16:['057',2316,3244,79,108],15:['065',2132,2984,79,108]}
 // First-hall support edges, not a decorative frame. Right/left refer to the
 // viewer facing the image. Dark finishes are estimates where detail is limited.
@@ -290,8 +273,7 @@ function picture(n,x,z,a,h,y=1.50){
  let edge=n===10||n===11||n===17||n===14?0xa8a49a:0x352e2a
  let gap=n===8?.005:.004
  artSupport(n,x+(thick/2+gap)*dx,y,z+(thick/2+gap)*dz,w,h,thick,a,edge)
- let art=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex(photos[n]?photos[n][0]+(photos[n][5]===false?'-full.jpg':'-wall.jpg'):n+'.png')}),x+(thick+gap+.001)*dx,y,z+(thick+gap+.001)*dz,a)
- if(n<18){works.push(art);art.userData.n=n}
+ mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex(photos[n]?photos[n][0]+(photos[n][5]===false?'-full.jpg':'-wall.jpg'):n+'.png')}),x+(thick+gap+.001)*dx,y,z+(thick+gap+.001)*dz,a)
  let drop=(thick+gap)*(n===17?2.3:2.06)
  shadows.push({x,z,a,y,w,h,drop,n})
  if(n<18)artLabel(n,x,z,a,w)
@@ -1293,8 +1275,8 @@ function batchSolids(){
 batchSolids()
 scene.add(boundaryGrid);boundaryGrid.geometry.computeBoundingSphere();boundaryGrid.geometry.computeBoundingBox()
 boundaryGrid.userData.bounds=boundaryGrid.geometry.boundingBox.clone()
-let x,z,yaw,pitch,locked=true,keys={},joy=[0,0],turn=null,pad=null,stick=$('#stick'),solo=false,dest=null,pace=0
-const step=$('#step'),lookpad=$('#lookpad')
+let x,z,yaw,pitch,locked=true,keys={},joy=[0,0],turn=null,pad=null,stick=$('#stick')
+const lookpad=$('#lookpad')
 // Stand just inside the exterior glazing, with a clear line into the arch
 // and enough depth to see the reception and office in portrait view.
 function reset(){halt();x=-8.40;z=-.24;yaw=-P;pitch=0;setBoundaryOpacity(0);dirty=true}
@@ -1311,7 +1293,6 @@ function walkable(u,v){
  if(u< -2.69)return Math.abs(v)<.51
  return !(u<0&&v<C&&hypot(u,v-C)>2.69)
 }
-const ray=new T.Raycaster(),viewer=$('dialog'),large=$('dialog img'),inspect=$('#inspect')
 
 const fieldCard=$('#fieldPhoto'),fieldViewer=$('#fieldViewer'),fieldImage=fieldViewer.querySelector('img')
 const dateLine=$('#posterMark .dates')
@@ -1363,7 +1344,7 @@ function syncField(now){
 }
 fieldCard.onclick=()=>{
  const photo=fieldCopy[visibleField]
- if(!photo||viewer.open||fieldViewer.open)return
+ if(!photo||fieldViewer.open)return
  halt();openField=visibleField
  fieldImage.src=photo.full.src
  fieldImage.alt=photo.caption
@@ -1377,108 +1358,12 @@ fieldViewer.onclose=()=>{
  reviewUntil=performance.now()+photoReplayMs;openField=-1
  fieldCard.blur();dirty=true
 }
-const anyViewer=()=>viewer.open||fieldViewer.open
+const anyViewer=()=>fieldViewer.open
 
-let closest=null
-function pick(px,py,far){
- ray.setFromCamera({x:px/innerWidth*2-1,y:1-py/innerHeight*2},cam)
- ray.far=far;return ray.intersectObjects(scene.children.filter(o=>o.visible),false)[0]
-}
-function hit(px,py){
- const first=pick(px,py,6.4)
- if(first&&first.distance<6.4&&first.object.userData.n!==undefined)return first.object
-}
-function afford(){
- let best=1;closest=null
- for(let o of works){
- let v=o.position.clone().project(cam)
- let d=hypot(v.x*.85,v.y)
- if(o.position.distanceTo(cam.position)>4.4||v.z>1||v.z<0||d>=best||Math.abs(v.x)>.96||Math.abs(v.y)>.85)continue
- if(hit((1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2)===o){closest=o;best=d}
- }
- if(!closest){let o=hit(innerWidth/2,innerHeight/2);if(o&&o.position.distanceTo(cam.position)<4.4)closest=o}
- inspect.hidden=!closest
-}
-function brake(){dest=null;pace=0;step.hidden=true}
-function halt(){brake();keys={};stopTurn();pad=null;joy=[0,0];$('i').style.transform=''}
-function walkTo(u,v){
- const dx=u-x,dz=v-z,len=hypot(dx,dz)
- if(len<.15)return
- // Stop before any wall or restricted threshold, even if a floor beyond it is visible.
- const count=Math.ceil(len/.055)
- let end=0
- for(let i=1;i<=count;i++){
-  const t=i/count
-  if(!walkable(x+dx*t,z+dz*t))break
-  end=t
- }
- if(end*len<.13)return
- dest=[x+dx*end,z+dz*end];pace=0;dirty=true
-}
-function tapScene(px,py){
- if(!solo){show(hit(px,py));return}
- if(dest){brake();dirty=true;return}
- const first=pick(px,py,14)
- if(!first)return
- const o=first.object
- if(o.userData.n!==undefined){
-  const u=o.position.x,v=o.position.z
-  if(hypot(u-x,v-z)<=1.72){show(o);return}
-  walkTo(u+sin(o.rotation.y)*1.30,v+cos(o.rotation.y)*1.30)
- }else if(first.point.y>=-.035&&first.point.y<=.10){
-  walkTo(first.point.x,first.point.z)
- }
-}
-function drawStep(){
- if(!dest){step.hidden=true;return}
- const screen=new T.Vector3(dest[0],.014,dest[1]).project(cam)
- step.hidden=screen.z<0||screen.z>1||Math.abs(screen.x)>1||Math.abs(screen.y)>1
- if(!step.hidden)step.style.transform='translate('+((1+screen.x)*innerWidth/2-12)+'px,'+((1-screen.y)*innerHeight/2-8)+'px)'
-}
-const swap=$('#swap')
-large.addEventListener('load',()=>{
- const cap=$('#caption'),label=cap.textContent
- if(label)cap.textContent=label.replace(/\d+ × \d+ 像素$/,large.naturalWidth+' × '+large.naturalHeight+' 像素')
-})
-
-let displayWidth=0
-function detail(src,w,txt){
- large.classList.remove('zoom');large.src=src;displayWidth=w;large.style.width=w+'px'
- $('#frame').scrollTo(0,0);$('#caption').textContent=txt
-}
-large.onclick=()=>{
- let expand=large.classList.toggle('zoom')
- large.style.width=(expand?max(large.clientWidth*1.75,large.naturalWidth):displayWidth)+'px'
- let f=$('#frame');f.scrollTo((f.scrollWidth-f.clientWidth)/2,(f.scrollHeight-f.clientHeight)/2)
-}
-function show(o){
- if(!o||viewer.open||!o.material.map.image?.naturalWidth)return
- halt()
- let n=o.userData.n,alt=false
- const [id,w,h,ow,oh,original=true]=photos[n]
- const fragment=$('#fragment')
- fragment.hidden=n!==14
- swap.hidden=false
- function renderImage(){
- fragment.textContent='花冠局部'
- swap.textContent=alt?'看新版':'对比旧图'
- let title=alt?'上一版实拍':(original?'原拍裁切 ':'预览裁切 ')+id.replace('room','')
- detail(alt?(photos[n][6]?photos[n][6]+'-full.jpg':n+'.png'):id+'-full.jpg',Math.min(860,Math.max(350,w)),title+'　·　'+(alt?ow:w)+' × '+(alt?oh:h)+' 像素')
- }
- swap.onclick=()=>{alt=!alt;renderImage()}
- fragment.onclick=()=>{
- if(fragment.textContent==='看全幅'){alt=false;renderImage();return}
- alt=false;swap.textContent='对比旧图';fragment.textContent='看全幅';detail('detail.jpg',535,'花冠局部　·　535 × 480 像素')
- }
- renderImage();viewer.showModal()
-}
-inspect.onclick=()=>show(closest)
-$('#dismiss').onclick=()=>viewer.close()
-viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
-viewer.onclose=()=>{halt();large.removeAttribute('src');dirty=true}
+function halt(){keys={};stopTurn();pad=null;joy=[0,0];$('i').style.transform=''}
 function move(e){
  if(anyViewer())return
- if(!turn&&e.pointerType==='mouse'&&pad===null)r.domElement.style.cursor=hit(e.clientX,e.clientY)?'zoom-in':'grab'
+ if(!turn&&e.pointerType==='mouse'&&pad===null)r.domElement.style.cursor='grab'
 
  if(e.pointerId===pad){
  let b=stick.getBoundingClientRect(),u=e.clientX-b.left-b.width/2,v=e.clientY-b.top-b.height/2,travel=b.width*.31,d=hypot(u,v)
@@ -1487,7 +1372,6 @@ function move(e){
  $('i').style.transform='translate('+travel*joy[0]+'px,'+travel*joy[1]+'px)'
  }else if(turn&&turn.id===e.pointerId){
  if(!turn.drag&&hypot(e.clientX-turn.x,e.clientY-turn.y)<8)return
- if(!turn.drag)brake()
  turn.drag=true
  yaw-=(e.clientX-turn.x)*3.4/max(520,innerWidth)
  if(!locked)pitch=max(-1.14,min(1.14,pitch-(e.clientY-turn.y)*.004))
@@ -1520,10 +1404,7 @@ lookpad.addEventListener('contextmenu',e=>e.preventDefault())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
 for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>{if(!anyViewer()&&e.cancelable)e.preventDefault()},{passive:false})
 onpointermove=move
-onpointerup=onpointercancel=e=>{if(e.pointerId===pad)releasePad();if(e.pointerId===turn?.id){
- let tap=e.type==='pointerup'&&turn.from==='scene'&&!turn.drag&&pad===null&&hypot(e.clientX-turn.x,e.clientY-turn.y)<8
- stopTurn();if(tap)tapScene(e.clientX,e.clientY)
- }}
+onpointerup=onpointercancel=e=>{if(e.pointerId===pad)releasePad();if(e.pointerId===turn?.id)stopTurn()}
 onkeydown=e=>{if(!anyViewer()&&e.target!==$("#view"))keys[e.code]=1};onkeyup=e=>keys[e.code]=0;onblur=halt
 let last=performance.now();const gateNotice=$('#gateNotice'),officeNotice=$('#officeNotice')
 function tick(t){
@@ -1531,23 +1412,12 @@ function tick(t){
  if(anyViewer()){requestAnimationFrame(tick);return}
  let u=joy[0]+(keys.KeyD||0)-(keys.KeyA||0),v=joy[1]+(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0),a=(keys.ArrowLeft||0)-(keys.ArrowRight||0)
  if(a||u||v){
- brake();yaw+=a*dt*1.34
+ yaw+=a*dt*1.34
  let d=dt*1.59/max(1,hypot(u,v)),X=x+d*(u*cos(yaw)+v*sin(yaw)),Z=z+d*(v*cos(yaw)-u*sin(yaw))
  if(walkable(X,z))x=X;if(walkable(x,Z))z=Z
  dirty=true
  }
- if(dest){
-  const dx=dest[0]-x,dz=dest[1]-z,len=hypot(dx,dz)
-  pace=min(1.34,pace+dt*2.7)
-  const stride=min(len,dt*min(pace,max(.18,len*3.0)))
-  if(len<=.013)brake()
-  else{
-   const nx=x+dx*stride/len,nz=z+dz*stride/len
-   if(walkable(nx,nz)){x=nx;z=nz}else brake()
-  }
-  dirty=true
- }
- const active=!!(a||u||v||turn||dest)
+ const active=!!(a||u||v||turn)
  if(active){
   quietAt=t+230
   if(!r.isWebGLRenderer&&!r.moving){r.moving=true;resize()}
@@ -1568,7 +1438,7 @@ function tick(t){
  }
  syncField(t)
  if(dirty){
- cam.position.set(x,1.54,z);cam.rotation.set(pitch,yaw,0,'YXZ');r.render(scene,cam);afford();drawStep();dirty=false
+ cam.position.set(x,1.54,z);cam.rotation.set(pitch,yaw,0,'YXZ');r.render(scene,cam);dirty=false
  gateNotice.hidden=!(target>.04&&(-(R-x)*sin(yaw)-(D-z)*cos(yaw))/hypot(R-x,D-z)>.54)
  officeNotice.hidden=!(x> -5.62&&x< -3.32&&z>.82&&-cos(yaw)>.52)
  }
