@@ -1609,4 +1609,36 @@ tick(last)
  document.addEventListener('visibilitychange',send);send();
 })();
 </script>
+<script>
+(() => {
+ if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
+     new URLSearchParams(location.search).get('stats') === 'off') return;
+ const endpoint = 'https://whisperer-visit-counter.kyosuc.chatgpt.site/engage';
+ let visit;
+ try {visit=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');}
+ catch {return;}
+ const shanghaiDay=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const day=shanghaiDay();
+ let played=0, since=document.visibilityState==='visible'?performance.now():null, last=-1, timer=null;
+ const current=()=>Math.min(1800000,played+(since===null?0:Math.max(0,performance.now()-since)));
+ const send=()=>{
+  const elapsed=current(), seconds=Math.floor(elapsed/1000);
+  if(elapsed<1200 || seconds===last || shanghaiDay()!==day)return;
+  last=seconds;
+  fetch(endpoint,{method:'POST',body:visit+':'+seconds,keepalive:true,credentials:'omit',
+   referrerPolicy:'no-referrer'}).then(response=>{if(!response.ok&&last===seconds)last=-1;}).catch(()=>{if(last===seconds)last=-1;});
+ };
+ const schedule=()=>{
+  clearTimeout(timer);
+  if(since===null||current()>=1800000||shanghaiDay()!==day)return;
+  timer=setTimeout(()=>{send();schedule();},last<0?1500:15000);
+ };
+ const pause=()=>{played=current();since=null;clearTimeout(timer);send();};
+ const resume=()=>{if(since===null&&document.visibilityState==='visible')since=performance.now();schedule();};
+ document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'?resume():pause());
+ window.addEventListener('pagehide',pause);
+ window.addEventListener('pageshow',resume);
+ schedule();
+})();
+</script>
 </html>
