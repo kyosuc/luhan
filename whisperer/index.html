@@ -52,10 +52,25 @@ body.solo #lookpad{display:none}
 @media(min-width:700px) and (hover:hover) and (pointer:fine){#lookpad{right:max(50px,5vw);bottom:113px}#lookpad:not(:hover):not([data-active]) span{opacity:.55}}
 @media(max-height:500px){#lookpad{height:100px;bottom:max(86px,calc(env(safe-area-inset-bottom) + 68px))}}
 #gateNotice{position:fixed;z-index:1;top:calc(max(24px,env(safe-area-inset-top)) + 104px);left:50%;transform:translateX(-50%);padding:8px 14px;border:1px solid #fff4;border-radius:20px;background:#15191dde;color:#fff;font-size:14px;letter-spacing:.4px;white-space:nowrap;pointer-events:none}
-</style><body><header><div><strong>密语者</strong>　璐汗<small>古典粉 II　/　北京玉兰堂　2025</small></div><div><button id="lock">平视已锁</button><button id="home">回入口</button></div></header>
-<select id="view" aria-label="选择观看位置"><option value="">选择位置</option><option value="entry">入口拱门</option><option value="exit">回看玻璃大门</option><option value="desk">Hi艺术前台</option><option value="hall">办公长廊</option><option value="front">第一厅全景</option><option value="row">左墙五幅</option><option value="curve">弧墙双画</option><option value="right">右墙</option><option value="portrait">花冠人像</option><option value="back">展题与雕像</option><option value="reverse">回看入口</option><option value="office">办公区门口</option><option value="gate">厅尾 · 看向第三厅</option></select><button id="look" aria-label="在当前位置切换新版和原版">看改前</button><button id="mode" hidden aria-label="切换单手或双手操作">单手模式 ▾</button><div id="step" hidden aria-hidden="true"></div><footer><div id="stick"><i></i></div><div id="hint">左手摇杆移动 · 右手触控区转头</div></footer><div id="note">正在载入展厅</div>
-<div id="gateNotice" role="status" hidden>仅开放第一厅参观</div>
-<div id="lookpad" role="region" aria-label="右手转向触控区"><span aria-hidden="true">左右滑动转头</span></div><button id="inspect" hidden>＋　查看作品</button>
+/* Quiet exhibition HUD, based on the 2025 printed poster. */
+header{align-items:flex-start;gap:8px;padding: max(21px,env(safe-area-inset-top)) max(16px,4vw) 40px;background:linear-gradient(#101219bf,#10121955 70%,transparent)}
+#posterMark{min-width:0;font:500 13px/1.26 Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif;text-shadow:0 1px 5px #090a10,0 1px 10px #090a1080}
+#posterMark strong{display:block;color:#fffbf6;font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;font-weight:700;font-size:clamp(23px,6.8vw,32px);letter-spacing:.16em;line-height:1.04}
+#posterMark small{display:block;margin:4px 0 0;font:500 clamp(11px,3vw,15px)/1.14 Georgia,"Times New Roman",serif;color:#f5bacd;letter-spacing:.04em}
+#posterMark .artist{margin:6px 0 0;color:#fffbf6;letter-spacing:.10em;font-size:13px;font-weight:600}
+#posterMark .artist em{font:500 12px Georgia,serif;color:#f5bacd;font-style:normal;margin-left:5px}
+#posterMark .edition{margin:5px 0 0;letter-spacing:.05em;color:#eee7df;font-size:11px}
+#posterMark .dates{margin:2px 0 0;color:#f5bacd;white-space:nowrap;letter-spacing:.10em;font-size:13px;font-variant-numeric:lining-nums tabular-nums}
+#headActions{display:flex;flex:none;gap:6px;white-space:nowrap;align-items:flex-start}
+#headActions button{margin:0;padding:8px 9px}
+#gateNotice{top:calc(max(21px,env(safe-area-inset-top)) + 128px)}
+#officeNotice{position:fixed;z-index:1;top:calc(max(21px,env(safe-area-inset-top)) + 128px);left:50%;transform:translateX(-50%);padding:8px 14px;border:1px solid #fff4;border-radius:20px;background:#15191dde;color:#fff;font-size:14px;white-space:nowrap;pointer-events:none}
+#view,#look,#mode,#hint,#lookpad span{display:none!important}
+@media(max-height:460px){#posterMark strong{font-size:21px}#posterMark .edition{display:none}#gateNotice,#officeNotice{top:102px}}
+</style><body><header><div id="posterMark"><strong>密语者</strong><small lang="en">The Secret Whisperer</small><p class="artist">璐汗 <em lang="en">Lu Han</em></p><p class="edition">古典粉 II · 北京玉兰堂</p><p class="dates" aria-label="2025年11月22日至12月23日">2025 · 11/22–12/23</p></div><div id="headActions"><button id="lock">平视已锁</button><button id="home">回入口</button></div></header>
+<div id="step" hidden aria-hidden="true"></div><footer><div id="stick"><i></i></div></footer><div id="note">正在载入展厅</div>
+<div id="gateNotice" role="status" hidden>仅开放第一厅参观</div><div id="officeNotice" role="status" hidden>办公区暂不开放</div>
+<div id="lookpad" role="region" aria-label="右手转向触控区"></div><button id="inspect" hidden>＋　查看作品</button>
 <dialog aria-label="作品大图"><button id="dismiss">关闭　×</button><button style="left:50%;right:auto;transform:translateX(-50%);font-size:12px" id="fragment" hidden>花冠局部</button><button id="swap" hidden></button><div id="frame"><img alt="作品实拍" draggable="false"></div><div id="caption"></div></dialog>
 <script type=module>
 import * as T from './three.js'
@@ -66,7 +81,7 @@ function software(){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),lut=new Uint8Array(4096)
  for(let i=0;i<4096;i++)lut[i]=Math.round(255*T.MathUtils.clamp(T.ColorManagement.fromWorkingColorSpace(new T.Color(i/4095,0,0),T.SRGBColorSpace).r,0,1))
  let W,H,frame,data,depth,moving=false
- function triangle(a,b,c,m){
+ function triangle(a,b,c,m,alpha=1){
  let x0=a[0],y0=a[1],x1=b[0],y1=b[1],x2=c[0],y2=c[1],
  l=max(0,Math.ceil(min(x0,x1,x2))),h=min(W-1,Math.floor(max(x0,x1,x2))),top=max(0,Math.ceil(min(y0,y1,y2))),bot=min(H-1,Math.floor(max(y0,y1,y2)))
  if(l>h||top>bot)return
@@ -113,9 +128,12 @@ function software(){
  data[k]=col
  }else{
  let R=lut[min(4095,(4095*(a[3]*p+b[3]*q+c[3]*s)/z)|0)],G=lut[min(4095,(4095*(a[4]*p+b[4]*q+c[4]*s)/z)|0)],B=lut[min(4095,(4095*(a[5]*p+b[5]*q+c[5]*s)/z)|0)]
- data[k]=0xff000000|(B<<16)|(G<<8)|R
+ if(alpha<1){
+  const bg=data[k],q=1-alpha
+  data[k]=0xff000000|(Math.round((bg>>16&255)*q+B*alpha)<<16)|(Math.round((bg>>8&255)*q+G*alpha)<<8)|Math.round((bg&255)*q+R*alpha)
+ }else data[k]=0xff000000|(B<<16)|(G<<8)|R
  }
- depth[k]=z
+ if(alpha>=1)depth[k]=z
  }
  }
  }
@@ -143,13 +161,13 @@ function software(){
  for(let i=0;i<(J?J.length:pos.count);i+=3){
  let a=arr[J?J[i]:i],b=arr[J?J[i+1]:i+1],c=arr[J?J[i+2]:i+2]
  if(!a.scr&&!b.scr&&!c.scr)continue
- if(a.scr&&b.scr&&c.scr){triangle(a.scr,b.scr,c.scr,map?.pixels);continue}
+ if(a.scr&&b.scr&&c.scr){triangle(a.scr,b.scr,c.scr,map?.pixels,mat.opacity);continue}
  let out=[],prev=c
  for(let t of [a,b,c]){
  if(!!prev.scr!==!!t.scr){let d=(near-prev[2])/(t[2]-prev[2]);out.push(project(t.map((n,k)=>prev[k]+(n-prev[k])*d)))}
  if(t.scr)out.push(t.scr);prev=t
  }
- for(let k=2;k<out.length;k++)triangle(out[0],out[k-1],out[k],map?.pixels)
+ for(let k=2;k<out.length;k++)triangle(out[0],out[k-1],out[k],map?.pixels,mat.opacity)
  }
  }
  ctx.putImageData(frame,0,0)
@@ -424,10 +442,21 @@ function galleryMeshGate(){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx)
- mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0)
- box(x-.022,1.04,D-.12,.034,.105,.018,0xe4e5e0)
+ const gate=mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false}),0,0,0)
+ gate.visible=false;gate.renderOrder=10
+ // Not included in solid batching; the software renderer blends this after opaque geometry.
+ scene.remove(gate)
+ return gate
 }
-galleryMeshGate()
+const boundaryGrid=galleryMeshGate()
+function boundaryStrength(x,z){
+ return ss(1.18,2.4,x)*(1-ss(.83,1.36,Math.abs(z-D)))
+}
+function setBoundaryOpacity(value){
+ const opacity=max(0,min(1,value))
+ boundaryGrid.visible=opacity>.012
+ boundaryGrid.material.opacity=opacity
+}
 wall(0,F,pi,6);wall(1.5,B,0,3)
 for(let i=0;i<48;i++){let a=(i+.5)*P/48;wall(-3*sin(a),C-3*cos(a),a,.1)}
 wall(6,B,0,6);wall(6,-.6,pi,6)
@@ -1131,31 +1160,19 @@ function batchSolids(){
  for(let o of scene.children){o.matrixAutoUpdate=false;o.geometry.computeBoundingBox();o.geometry.computeBoundingSphere();o.userData.bounds=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)}
 }
 batchSolids()
-const lookNodes=scene.children.filter(o=>o.userData.look),lookButton=$('#look')
-let fineLook=true
-lookButton.onclick=()=>{
- fineLook=!fineLook
- for(const o of lookNodes)o.visible=o.userData.look===(fineLook?'new':'old')
- lookButton.textContent=fineLook?'看改前':'回新版'
- dirty=true;lookButton.blur()
-}
+scene.add(boundaryGrid);boundaryGrid.geometry.computeBoundingSphere();boundaryGrid.geometry.computeBoundingBox()
+boundaryGrid.userData.bounds=boundaryGrid.geometry.boundingBox.clone()
 let x,z,yaw,pitch,locked=true,keys={},joy=[0,0],turn=null,pad=null,stick=$('#stick'),solo=false,dest=null,pace=0
-const mode=$('#mode'),step=$('#step'),lookpad=$('#lookpad')
-const views={entry:[-6.48,0,-P],exit:[-5.73,-.22,P],desk:[-7.75,-2.44,-P],hall:[-4.80,2.49,-1.89],front:[0,1.02,0],row:[.6,-5.56,P],curve:[-.13,-5.05,.117],right:[-1.4,-3.74,-P],portrait:[1.05,-.50,-P],back:[-.915,-1.35,pi],reverse:[.06,-5.03,pi],office:[-4.47,.22,pi],gate:[1.24,D-.26,-1.79]}
-function go(k){halt();[x,z,yaw]=views[k];pitch=0;dirty=true;$('#view').value=''}
-$('#view').onchange=e=>{if(e.target.value)go(e.target.value);e.target.blur()}
-function reset(){go('entry')}
+const step=$('#step'),lookpad=$('#lookpad')
+function reset(){halt();x=-6.48;z=0;yaw=-P;pitch=0;setBoundaryOpacity(0);dirty=true}
 reset();$('#home').onclick=reset;
-mode.onclick=()=>{
- halt();solo=!solo;document.body.classList.toggle('solo',solo);
- mode.textContent=solo?'单手模式 ▾':'双手模式 ▾';dirty=true
-};
 $('#lock').onclick=e=>{locked=!locked;e.target.textContent=locked?'平视已锁':'自由视角';pitch=0;dirty=true}
 let scale=1.75,slow=0,fast=0,quietAt=0,wasActive=false
 function resize(){cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?79:62;cam.updateProjectionMatrix();r.setPixelRatio(min(devicePixelRatio,scale));r.setSize(innerWidth,innerHeight);dirty=true}
 onresize=resize;resize()
 function walkable(u,v){
- if(v>1.14)return v<2.72&&u> -5.23&&u< -3.58
+ // Center stays just outside the office threshold at F=1.45. No path into the office.
+ if(v>F-.31)return false
  if(u< -8.65||v<B+.31||u>2.47)return false
  if(u< -3.62)return v>-3.64&&!(u> -5.22&&v< -.91)
  if(u< -2.69)return Math.abs(v)<.51
@@ -1308,7 +1325,7 @@ onpointerup=onpointercancel=e=>{if(e.pointerId===pad)releasePad();if(e.pointerId
  stopTurn();if(tap)tapScene(e.clientX,e.clientY)
  }}
 onkeydown=e=>{if(!viewer.open&&e.target!==$("#view"))keys[e.code]=1};onkeyup=e=>keys[e.code]=0;onblur=halt
-let lastHint, last=performance.now();const gateNotice=$('#gateNotice')
+let last=performance.now();const gateNotice=$('#gateNotice'),officeNotice=$('#officeNotice')
 function tick(t){
  let dt=min(.07,(t-last)/1000);last=t
  if(viewer.open){requestAnimationFrame(tick);return}
@@ -1344,12 +1361,15 @@ function tick(t){
   if(r.moving||scale<1.75){r.moving=false;scale=1.75;resize()}
  }
  wasActive=active
+ const target=boundaryStrength(x,z),current=boundaryGrid.material.opacity
+ if(Math.abs(target-current)>.002){
+  setBoundaryOpacity(current+(target-current)*(1-exp(-dt*(target>current?5.8:8.5))))
+  dirty=true
+ }
  if(dirty){
  cam.position.set(x,1.54,z);cam.rotation.set(pitch,yaw,0,'YXZ');r.render(scene,cam);afford();drawStep();dirty=false
- gateNotice.hidden=!(x>=1.2&&Math.abs(z-D)<1.32&&
-  (-(R-x)*sin(yaw)-(D-z)*cos(yaw))/hypot(R-x,D-z)>.70)
- let hint=solo?(dest?'轻点画面即可停下':'点地面走 · 左右滑动转头') : x< -3.62&&x> -5.65&&z>.65?'办公区 · 请在门口观看':x>1.98&&Math.abs(z-D)<.85?'张钰展厅 · 远处为仝紫云展厅':closest?'':x< -3?'左手移动　右手触控区转头<br>左侧前台 · 右侧办公区':x< -1.6&&z>-.8?'向左转，沿弧墙参观':''
- if(lastHint!==hint){$('#hint').innerHTML=hint;lastHint=hint}
+ gateNotice.hidden=!(target>.04&&(-(R-x)*sin(yaw)-(D-z)*cos(yaw))/hypot(R-x,D-z)>.54)
+ officeNotice.hidden=!(x> -5.62&&x< -3.32&&z>.82&&-cos(yaw)>.52)
  }
  requestAnimationFrame(tick)
 }
