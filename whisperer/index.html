@@ -695,6 +695,76 @@ box(-5.18,1.283,3.89,.129,.39,.107,0x5b452e)
 place(tableStart,new T.Matrix4().makeTranslation(-5.46,0,3.73)
  .multiply(new T.Matrix4().makeRotationY(P))
  .multiply(new T.Matrix4().makeTranslation(4.98,0,-3.73)))
+// Additive details to the existing reading table, chairs and bookcase.
+{
+ const oak=0xa57a47,oakShade=0x88613b, cream=0xe6e1d3
+ function readingChair(x,z,rot){
+  const first=scene.children.length
+  const soft=sphere(0,.465,0,.215,.039,.192,cream)
+  sphere(0,.425,0,.213,.046,.191,oakShade)
+  for(const a of [-1,1]) for(const b of [-1,1]){
+   rod(a*.191,.018,b*.202,a*.147,.43,b*.139,.011,.022,oakShade)
+  }
+  for(const a of [-1,1])rod(a*.168,.427,.126,a*.187,.73,.147,.020,.021,oak)
+  const verts=[],colors=[],face=[],M=18
+  // Curved timber back rail from the reference chairs.
+  for(let i=0;i<=M;i++){
+   const k=i/M-.5,r=k*2,c=.147+.079*(1-r*r)
+   for(let j=0;j<4;j++){verts.push(k*.407,.707+(j%2)*.072+(1-r*r)*.009,c+(j<2?-.021:.015))
+    const color=new T.Color(j<2?oak:oakShade).multiplyScalar(j%2?1.03:.91)
+    colors.push(...color.toArray())
+   }
+   if(i<M)for(let q=0;q<4;q++){
+    const order=[0,1,3,2],a=4*i+order[q],b=4*i+order[(q+1)%4]
+    face.push(a,b,a+4,b,b+4,a+4)
+   }
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(face)
+  mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0)
+  const transform=new T.Matrix4().makeRotationY(rot);transform.setPosition(x,0,z);place(first,transform)
+ }
+ readingChair(-4.84,3.83,P);readingChair(-4.84,4.42,P)
+ function tableBooks(x,y,z,n,base){
+  const covers=[base,0xe3ded3,0x768887,0xdbd1bd,0x6a5654,0xa5aaa0]
+  for(let i=0;i<n;i++){
+   const a=.11*sin(i*1.94),w=.29-.009*i,d=.211-.010*i,u=x+.014*sin(i*6),v=z+.010*cos(i*4)
+   box(u,y+.010+i*.025,v,w,.019,d,covers[i%6],a)
+   box(u,y+.008+i*.025,v+.006,w-.012,.012,d+.001,0xe6decb,a)
+  }
+ }
+ tableBooks(-5.65,.795,3.54,4,0xc0ad8e)
+ tableBooks(-5.23,.795,4.49,3,0x6b7b85)
+ tableBooks(-6.19,.015,5.15,5,0x8f9b9c)
+ function bust(x,z,angle,hair,color){
+  const first=scene.children.length
+  mesh(shadedSolid(new T.CylinderGeometry(.064,.074,.019,20),0x777e81),vm,0,.010,0)
+  sphere(0,.048,0,.046,.027,.037,color)
+  sphere(0,.084,.005,.021,.040,.021,0xcbb299)
+  sphere(0,.140,.009,.057,.063,.050,0xd5bda2)
+  sphere(-.003,.173,-.012,.060,.052,.044,hair)
+  sphere(-.032,.166,.020,.029,.036,.034,hair).rotation.z=-.42
+  sphere(0,.128,.057,.009,.012,.008,0xc5ac92)
+  for(const side of [-1,1]){
+   sphere(side*.023,.145,.054,.004,.005,.0035,0x4e4540)
+   sphere(side*.051,.133,.003,.008,.015,.008,0xcbad92)
+  }
+  const transform=new T.Matrix4().makeRotationY(angle);transform.setPosition(x,.796,z);place(first,transform)
+ }
+ bust(-5.46,4.102,1.44,0x504e43,0x869091)
+ bust(-5.48,4.29,1.67,0x535147,0x949493)
+ // A few restrained wine-red dried stems, not a row of identical props.
+ const vx=-5.19,vz=3.46;
+ mesh(shadedSolid(new T.CylinderGeometry(.028,.044,.14,18,1,true),0xa4a99a),vm,vx,.867,vz)
+ for(let i=0;i<5;i++){
+  const a=i*2.39,tx=vx+.078*cos(a),tz=vz+.074*sin(a),top=1.061+.063*cos(i*1.2)
+  rod(vx,.81,vz,tx,top,tz,.0038,.0023,0x677451)
+  for(let j=0;j<4;j++){const b=j*pi/2+i;let petal=sphere(tx+.016*cos(b),top+.008*cos(j),tz+.016*sin(b),.019,.011,.014,[0x9e4f48,0xae6757,0x8c4b50][(i+j)%3]);petal.rotation.y=b}
+ }
+ // Gallery catalogues placed horizontally in front of existing upright spines.
+ for(const [z,y] of [[3.23,.576],[3.75,1.334],[4.12,1.714]]){
+  for(let i=0;i<3;i++)box(-6.52,y+i*.017,z,.116,.015,.23,[0xd6d2c3,0x727780,0xb7a990][i])
+ }
+}
 box(-3.16,.0026,0,.325,.005,1.778,0xd6d4cc)
 // The outside-facing arch is behind the first-person start, not the gallery arch.
 function exteriorDoor(){
@@ -752,6 +822,22 @@ box(-9.037,4.193,-1.275,.076,.69,5.454,0xd4d0c6)
 box(-6.19,4.236,-1.274,5.72,.046,5.48,0xcecbc2)
 for(const z of [-4,1.45])box(-6.16,4.045,z,5.70,.401,.09,0xd4d0c6)
 wall(-6.16,-4,0,5.68,true)
+// Closed room door along the left foyer wall, before the reception.
+{
+ const dx=-5.66,dz=-3.985,dw=.87,dh=2.14
+ box(dx,dh/2,dz,dw+.12,dh+.09,.045,0xaaa18d)
+ box(dx,dh/2,dz+.026,dw+.042,dh+.015,.014,0x7d7462)
+ box(dx,dh/2+.011,dz+.031,dw-.012,dh-.028,.017,0xb7a98f)
+ let slab=new T.PlaneGeometry(dw-.026,dh-.036,22,32);slab.translate(dx,dh/2+.011,dz+.041)
+ shade(slab,(u,v)=>{const grain=noise(u*145,v*1.7)+.22*sin(u*416+v*.9),l=167+15*v/dh+8*(grain-.5);return [l+13,l+4,l-12]})
+ for(const u of [dx-dw/2-.022,dx+dw/2+.022])box(u,dh/2,dz+.034,.052,dh+.045,.045,0xb4a991)
+ box(dx,dh+.029,dz+.034,dw+.104,.047,.045,0xb4a991)
+ box(dx,.010,dz+.033,dw,.017,.041,0xc3b7a3)
+ const hx=dx+.32
+ box(hx,1.02,dz+.043,.042,.063,.008,0x827a69)
+ box(hx-.031,1.026,dz+.066,.102,.018,.020,0x605a50)
+}
+
 function place(first,m){
  for(let o of scene.children.slice(first)){
  o.updateMatrix();o.geometry=o.geometry.clone().applyMatrix4(m.clone().multiply(o.matrix));o.scale.set(1,1,1);o.position.set(0,0,0);o.rotation.set(0,0,0)
@@ -888,25 +974,60 @@ function wingStudy(){
  const j=new T.BufferGeometry(),pts=new Float32Array(pp.length),color=new Float32Array(pp.length)
  const stone=new T.Color(0x7d7a71),cloth=new T.Color(0x393b38),hair=new T.Color(0x54554e)
  for(let i=0;i<pp.length;i+=3){
-  const ox=pp[i]*.0001,v=pts[i+1]=pp[i+1]*.0001,front=pp[i+2]*.0001
-  const lower=exp(-((v-1.812)**2)*960),jaw=exp(-((v-1.815)**2)*460)
-  const u=pts[i]=ox*(1-.075*jaw)
-  const w=pts[i+2]=front-.017*lower*ss(.061,.108,front)*exp(-((u+.012)**2)*515)
-  const light=.67+.16*nn[i+1]/127-.15*nn[i]/127+.11*nn[i+2]/127
+  const ox=pp[i]*.0001,v=pp[i+1]*.0001,front=pp[i+2]*.0001
+  // Keep the scan's boyish features, but shorten the tall crown, ease the chin taper,
+  // and turn the head slightly towards the foyer instead of enlarging the whole head.
+  const blend=ss(1.742,1.820,v),jaw=exp(-((v-1.812)**2)*1150),cheeks=exp(-((v-1.861)**2)*530)
+  const dx=ox+.012,neck=ss(1.727,1.751,v)*(1-ss(1.782,1.814,v)),u=dx*(1+.035*cheeks-.055*jaw-.28*neck)-.012
+  const w=front*(1-.18*neck)-.013*jaw*ss(.058,.112,front)*exp(-((u+.012)**2)*470)
+  const yc=v-(v-1.85)*.17*blend-.014*ss(1.905,2.008,v)
+  const a=-.32*blend,cs=cos(a),sn=sin(a)
+  pts[i]=u*cs+(w+.004)*sn;pts[i+1]=yc;pts[i+2]=(w+.004)*cs-u*sn-.004
+  const light=.76+.13*nn[i+1]/127-.13*nn[i]/127+.08*nn[i+2]/127
   const p=ss(.424,.461,v)*(1-ss(1.205+.025*cos(u*9),1.241+.025*cos(u*9),v))*(1-ss(.14,.20,Math.abs(u)))
-  const crown=ss(1.938,1.981,v-.20*w)
-  const texture=.92+.10*noise(u*66+w*42,v*72)+.043*sin(v*460+u*91+w*91)
-  const lip=exp(-((v-1.814+.022*Math.abs(u+.012))**2)*76000)*exp(-((u+.012)**2)*560)*ss(.069,.103,w)
-  const c=stone.clone().lerp(cloth,p).lerp(hair,crown).multiplyScalar(light*texture*(1-.22*lip))
+  const hairline=1.928+.019*ss(.017,.094,front)-.022*ss(.046,.095,Math.abs(u+.012))+.003*sin(u*39)
+  const crown=ss(hairline-.006,hairline+.005,v)*ss(1.831,1.873,v)
+  const texture=.96+.056*noise(u*66+w*42,v*72)+.016*sin(v*460+u*91+w*91)
+  const lip=exp(-((v-1.826+.021*Math.abs(u+.012))**2)*61000)*exp(-((u+.012)**2)*760)*ss(.070,.111,w)
+  const eyeX=Math.abs(u+.013)-.040,iris=exp(-eyeX*eyeX*17400-((v-1.896)**2)*29100)*ss(.057,.092,w)
+  const brow=exp(-eyeX*eyeX*2800-((v-1.912+.012*eyeX)**2)*49600)*ss(.049,.084,w)
+  const faceTone=.11*blend*ss(.018,.112,w)-.095*neck;
+  const c=stone.clone().lerp(cloth,p).lerp(hair,crown).multiplyScalar((light+faceTone)*texture*(1-.17*lip-.32*iris-.13*brow))
   color.set(c.toArray(),i)
  }
  j.setAttribute('position',new T.BufferAttribute(pts,3));j.setAttribute('color',new T.BufferAttribute(color,3));j.setIndex(new T.BufferAttribute(ii,1))
  mesh(j,vm,x,0,z,-P)
+
+ // The cast swan is a second silhouette, carried behind the boy's shoulders.
+ // Local coordinates: +z is the boy's front, both wings sit on the bird behind him.
+ const swanStone=0x8c8a7d, capStone=0x77776c
+ const g0=scene.children.length
+ const body=sphere(.012,1.535,-.220,.167,.185,.217,swanStone);body.rotation.x=.22
+ function swanTube(points,radii,color){
+  const chain=new T.CatmullRomCurve3(points.map(([u,v,w])=>new T.Vector3(u,v,w)))
+  const N=46,M=14,F=chain.computeFrenetFrames(N,false),verts=[],tri=[]
+  for(let i=0;i<=N;i++){
+   const j=i/N*(radii.length-1),k=Math.min(radii.length-2,Math.floor(j)),r=T.MathUtils.lerp(radii[k],radii[k+1],j-k)
+   const pos=chain.getPointAt(i/N),n=F.normals[i],b=F.binormals[i];
+   for(let j=0;j<=M;j++){
+    const t=j/M*2*pi;verts.push(...pos.clone().addScaledVector(n,r*cos(t)).addScaledVector(b,r*sin(t)).toArray())
+    if(i<N&&j<M){const k=i*(M+1)+j;tri.push(k,k+1,k+M+1,k+1,k+M+2,k+M+1)}
+   }
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(tri);geo.computeVertexNormals()
+  const src=shadedSolid(geo,color);mesh(src,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0)
+ }
+ swanTube([[.003,1.57,-.215],[.041,1.75,-.216],[.079,1.91,-.217],[.087,2.035,-.215],[.047,2.122,-.203],[.044,2.18,-.171]],[.109,.078,.057,.044,.032,.029],swanStone)
+ const sh=sphere(.044,2.184,-.146,.035,.038,.071,capStone);sh.rotation.x=.28
+ const bill=sphere(.045,2.198,-.074,.020,.014,.047,0x4f4e44);bill.rotation.x=-.19
+ for(const sign of [-1,1])sphere(.044+sign*.032,2.193,-.135,.006,.007,.008,0x373a35)
+ const rear=sphere(.011,1.47,-.38,.092,.057,.157,0x78796c);rear.rotation.x=-.35
+ const frame=new T.Matrix4().makeRotationY(-P);frame.setPosition(x,0,z);place(g0,frame)
  const rock=new T.IcosahedronGeometry(1,2),rp=rock.attributes.position
  for(let k=0;k<rp.count;k++){
   const u=rp.getX(k),v=rp.getY(k),w=rp.getZ(k)
-  const f=.89+.16*noise(u*3.1+w*.4,v*4.4+w*.3)
-  rp.setXYZ(k,u*f,min(.76,v*f),w*f)
+  const f=.88+.16*noise(u*3.1+w*.4,v*4.4+w*.3)+.085*sin(u*13+v*15+w*4)+.036*cos(u*26-w*19)
+  rp.setXYZ(k,u*f*(1-.19*v)+.13*v,min(.76,v*f),w*f*(1-.12*v))
  }
  rock.computeVertexNormals()
  let base=mesh(shadedSolid(rock,0x4f4d45),vm,x,.159,z);base.scale.set(.30,.28,.282);base.rotation.y=.56
@@ -915,14 +1036,14 @@ function wingStudy(){
   const p=[],co=[],ix=[],N=70,M=17
   for(let i=0;i<=N;i++)for(let q=0;q<=M;q++){
    const s=i/N,t=q/M,span=.11+s*.694
-   const upper=1.553+.22*sin(s*pi*.82)+.099*s
+   const upper=1.553+.238*sin(s*pi*.82)+.074*s
    const cusp=.022*cos(s*81+t*5)*ss(.11,.29,s)
    const depth=(.248*sin(s*pi*.81)+.119)*(1-ss(.84,1,s)*.87)
    const v=upper-t*depth+cusp*t*t
    const rib=sin(s*107+t*2.7)
-   const back=-.099-.13*s-.034*sin(s*pi)-.054*sin(t*pi)+.013*rib*t*t
+   const back=-.198-.105*s-.038*sin(s*pi)-.042*sin(t*pi)+.010*rib*t*t
    p.push(side*span,v,back)
-   const lane=.051*cos(t*22.2+s*2.7)*(1-t);const tone=.69+.14*sin((1-t)*pi*.69)+.10*rib*t+.10*(noise(s*42,t*13)-.5)+lane
+   const lane=.051*cos(t*22.2+s*2.7)*(1-t);const tone=.76+.12*sin((1-t)*pi*.69)+.068*rib*t+.072*(noise(s*42,t*13)-.5)+lane
    co.push(...new T.Color(0x6c6d62).multiplyScalar(tone).toArray())
    if(i<N&&q<M){const k=i*(M+1)+q;ix.push(k,k+1,k+M+1,k+1,k+M+2,k+M+1)}
   }
@@ -1263,7 +1384,7 @@ shade(plaster,(u,v)=>{
  let g=exp(-((u+6.73)**2/.9+(v-2.47)**2/.53)), l=187+59*g+13*v/H-20*exp(-(u+9)*5)
  return [l-3*g,min(l+3,254),min(254,l+6*g+4)]})
 function stroke(x1,y1,x2,y2,w){
- let midX=-6.73+(x1+x2)*.0024-.65,midY=2.79-(y1+y2)*.0024
+ let midX=-6.73+(x1+x2)*.0024-.65,midY=2.92-(y1+y2)*.0024
  for(let [z,c,h] of [[-3.983,0x8c9299,w+.004],[-3.948,0x2c3036,w]]){
  let a=box(midX,midY,z,.0048*hypot(x2-x1,y2-y1)+.006,h,z< -3.96?.033:.041,c)
  a.rotation.z=Math.atan2(y1-y2,x2-x1)
@@ -1272,6 +1393,21 @@ for(let p of [[8,80,21,31],[46,80,59,31],[14,56,51,56],[84,80,96,31],[99,23,103,
 for(let i=0;i<18;i++){
  let s=i*4.3/18+.05,e=s+4.3/18
  stroke(149-21*sin(s),93-20*cos(s),149-21*sin(e),93-20*cos(e),.04)}
+
+// Raised black English lettering centred below the main emblem.
+{
+ const c=document.createElement('canvas');c.width=768;c.height=124
+ const g=c.getContext('2d');g.font='700 italic 68px Arial, sans-serif';g.textBaseline='middle'
+ const chars=[...'hiart center'],tracking=16
+ let u=(c.width-chars.reduce((sum,ch)=>sum+g.measureText(ch).width+tracking,0)+tracking)/2
+ for(const ch of chars){
+  g.fillStyle='rgba(78,75,69,.38)';g.fillText(ch,u+2,71)
+  g.fillStyle='#252728';g.fillText(ch,u,67)
+  u+=g.measureText(ch).width+tracking
+ }
+ const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.userData.wallType=true
+ mesh(new T.PlaneGeometry(1.78,.24),new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.045,depthWrite:false}),-6.70,2.10,-3.968)
+}
 // Horizontal oak face and dark chair
 box(deskX,.476,-2.44,3.12,.90,.78,0x956338)
 box(deskX,.955,-2.44,3.16,.059,.82,0xc99663)
@@ -1415,6 +1551,7 @@ const lookpad=$('#lookpad')
 // and enough depth to see the reception and office in portrait view.
 function reset(){halt();x=-8.40;z=-.24;yaw=-P;pitch=0;setBoundaryOpacity(0);dirty=true}
 reset();$('#home').onclick=reset;
+
 $('#lock').onclick=e=>{locked=!locked;e.target.textContent=locked?'平视已锁':'自由视角';pitch=0;dirty=true}
 let scale=1.75,slow=0,fast=0,quietAt=0,wasActive=false
 function resize(){cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?79:62;cam.updateProjectionMatrix();r.setPixelRatio(min(devicePixelRatio,scale));r.setSize(innerWidth,innerHeight);dirty=true}
