@@ -133,6 +133,54 @@ const HOME_NAME_COLOR_PALETTE = [
 
 const EXHIBITION_RECORDS = [
   {
+    id: "hangout-w-2026",
+    preserveImageRatio: true,
+    title: { en: "HANG OUT W/", zh: "HANG OUT W/" },
+    lead: {
+      en: "Two works by Lu Han in the New Year's Eve group exhibition at Absent Gallery, Guangzhou.",
+      zh: "璐汗 2 件作品参加广州缺席画廊跨年群展。"
+    },
+    href: "https://www.absentgallery.com/exhibition-gz",
+    linkLabel: { en: "Absent Gallery — Official Exhibitions", zh: "缺席画廊官方展讯 ↗" },
+    details: [
+      {
+        label: { en: "Host", zh: "主办方" },
+        value: { en: "Absent Gallery", zh: "缺席画廊 Absent Gallery" }
+      },
+      {
+        label: { en: "Partners", zh: "合作机构" },
+        value: { en: "CHAPTER 6\nDOUBLE DOUBLE GALLERY", zh: "CHAPTER 6\n协力空间 Double Double Gallery" }
+      },
+      {
+        label: { en: "Venue", zh: "地点" },
+        value: { en: "Shop 07–09, Block 11, Zhuguang Financial Town One\nHuangpu Blvd E, Tianhe District, Guangzhou", zh: "广州市天河区黄埔大道东\n珠光金融城壹号11栋07–09号商铺" }
+      }
+    ],
+    schedule: [
+      {
+        label: { en: "New Year's Eve Opening", zh: "跨年开幕酒会" },
+        date: { en: "December 31, 2026 – January 1, 2027", zh: "2026年12月31日至2027年1月1日" },
+        time: "20:00 – 02:00"
+      },
+      {
+        label: { en: "Exhibition Dates", zh: "展期" },
+        date: { en: "December 31, 2026 – February 19, 2027", zh: "2026年12月31日至2027年2月19日" }
+      }
+    ],
+    images: [
+      {
+        src: "assets/generated/exhibitions/hangout-w-2026/poster.webp",
+        alt: { en: "Official exhibition poster for HANG OUT W/ at Absent Gallery, Guangzhou", zh: "缺席画廊 HANG OUT W/ 群展官方海报" },
+        ratio: "1086 / 1536"
+      },
+      {
+        src: "assets/generated/exhibitions/hangout-w-2026/invitation.webp",
+        alt: { en: "HANG OUT W/ New Year's Eve opening invitation, 20:00–02:00", zh: "HANG OUT W/ 跨年开幕酒会邀请函，20:00–02:00" },
+        ratio: "1086 / 1536"
+      }
+    ]
+  },
+  {
     id: "classical-fans-iii-2026",
     preserveImageRatio: true,
     title: { en: "Classical Fans III — The Garden of Intersecting Paths", zh: "古典粉Ⅲ——小径交叉的花园" },
