@@ -133,6 +133,38 @@ const HOME_NAME_COLOR_PALETTE = [
 
 const EXHIBITION_RECORDS = [
   {
+    id: "classical-fans-iii-2026",
+    preserveImageRatio: true,
+    title: { en: "Classical Fans III — The Garden of Intersecting Paths", zh: "古典粉Ⅲ——小径交叉的花园" },
+    lead: {
+      en: "Eight works by Lu Han at Classical Fans III, Shanghai.",
+      zh: "璐汗 8 件作品参加上海「古典粉Ⅲ」群展。"
+    },
+    details: [
+      {
+        label: { en: "Gallery", zh: "画廊" },
+        value: { en: "Line Gallery (Shanghai)", zh: "玉兰堂（上海） Line Gallery" }
+      },
+      {
+        label: { en: "Venue", zh: "地点" },
+        value: { en: "No. 1, B1 Sunken Courtyard\nLane 9 Qufu Road, Jing'an District, Shanghai", zh: "上海市静安区曲阜路9弄\n下沉庭院负一层1号" }
+      }
+    ],
+    schedule: [
+      {
+        label: { en: "Exhibition Dates", zh: "展期" },
+        date: { en: "December 26, 2026 – February 17, 2027", zh: "2026年12月26日至2027年2月17日" }
+      }
+    ],
+    images: [
+      {
+        src: "assets/generated/exhibitions/classical-fans-iii-2026/poster.jpg",
+        alt: { en: "Official poster for Classical Fans III — The Garden of Intersecting Paths, Line Gallery Shanghai", zh: "玉兰堂（上海）古典粉Ⅲ——小径交叉的花园官方海报" },
+        ratio: "916 / 1536"
+      }
+    ]
+  },
+  {
     id: "the-secret-whisperer-2025",
     preserveImageRatio: true,
     title: { en: "The Secret Whisperer", zh: "密语者" },
