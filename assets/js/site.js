@@ -183,7 +183,7 @@ const EXHIBITION_RECORDS = [
   {
     id: "classical-fans-iii-2026",
     preserveImageRatio: true,
-    href: "classical-fans-iii/",
+    href: "cf3/",
     posterLinkLabel: { en: "Classical Fans III: enter the online exhibition", zh: "《古典粉Ⅲ》：进入线上展厅" },
     title: { en: "Classical Fans III — The Garden of Intersecting Paths", zh: "古典粉Ⅲ——小径交叉的花园" },
     lead: {
