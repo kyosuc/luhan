@@ -11,7 +11,7 @@ const walls=[
  [351,15,351,94],[351,15,485,15],[486,15,486,375],[338,375,486,375],[338,303,338,375],
  [338,303,349,303],[349,205,349,303],[14,205,349,205],
  [118,147,118,204],[167,100,167,139],[168,149,168,205],
- [271,147,271,204],[270,147,284,147],[351,139,351,167],[418,139,418,167],
+ [271,147,271,204],[351,139,351,167],[418,139,418,167],
  [417,36,417,95],[420.59,204,460.41,204],
  [340,303,368,303],[409,303,486,303]
 ];
@@ -50,7 +50,7 @@ function setLevel(b){levelView=b;lookPitch=0;pitch=0;$('#lock').setAttribute('ar
 $('#lock').onclick=()=>setLevel(!levelView);setLevel(true);
 // Actual opening photographs: white painted walls, black recessed skirting, grey polished aggregate and light stone bands.
 const wallColor=[.941,.943,.938], wood=[.47,.36,.25],floor=[.635,.642,.647], ceiling=[.69,.688,.67], dark=[.155,.155,.153], strip=[.925,.929,.92];
-const floorBands=[];const ceilingDetails=[];const softOverhead=[];const floorY=.003;
+const floorBands=[];const ceilingDetails=[];const softOverhead=[];const floorY=.008;
 function floorBand(a,b,c,d){if(c-a<.08||d-b<.08)return;floorBands.push([a,b,c,d]);box(a,floorY-.002,b,c,floorY,d,[.827,.827,.812],5);}
 
 const put=(key,vs)=>{if(!groups.has(key))groups.set(key,[]);groups.get(key).push(...vs)};
@@ -70,7 +70,7 @@ function slabWall([a,b,c,d],j){
  const height=j<14?3.88:3.43;
  box(lon-t,0,lat-t,h+t,height,v+t,wallColor,1);
  // No timber skirting in the actual gallery; a dark narrow recessed floor joint.
- box(lon-t-.015,0,lat-t-.015,h+t+.015,.014,v+t+.015,[.14,.146,.145]);
+ box(lon-t-.13,0,lat-t-.13,h+t+.13,.018,v+t+.13,[.14,.146,.145],11);
 }
 function panel(key,cx,cz,faceDir,w,H,bottom,caption,src,count=1,opts={}){
  const n={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]}[faceDir];
@@ -138,7 +138,7 @@ for(const [a,c] of entrancePanes){
 }
 box(353,2.85,246,482,3.40,250,wallColor,1);
 // White soffits over transitions and free-standing partitions, with the exposed concrete/plenum above.
-for(const [a,b,c,d] of [[349,93,486,97],[351,201,486,205],[167,137,351,143],[270,144,285,150],[416,35,420,95],[117,146,122,205]]){
+for(const [a,b,c,d] of [[349,93,486,97],[351,201,486,205],[167,137,351,143],[416,35,420,95],[117,146,122,205]]){
  box(a,3.16,b,c,3.47,d,[.935,.939,.934],1);ceilingDetails.push([a,b,c,d,3.16]);
 }
 // Exposed overhead services: broad concrete beams, pale silver HVAC runs, conduit and hanging linear tracks.
@@ -154,8 +154,7 @@ function tube(ax,ay,az,bx,by,bz,rad,col){
 }
 const tracks=[[354,23,480,23,0,-1],[177,104,342,104,0,-1],[177,197,342,197,0,1],[475,26,475,193,1,0],[360,32,360,87,-1,0],[407,44,407,88,1,0],[430,139,430,197,-1,0],[355,197,480,197,0,1],[24,128,112,128,0,-1],[24,196,112,196,0,1]];
 for(const [a,b,c,d,dx,dz] of tracks){let xe=Math.min(a,c),ze=Math.min(b,d),xx=Math.max(a,c),zz=Math.max(b,d);box(xe-.30,3.229,ze-.30,xx+.30,3.27,zz+.30,strip);softOverhead.push([a,3.24,b,c,3.24,d,.035,'#e6e9e7']);let len=Math.hypot(c-a,d-b);for(let t=6;t<len-3;t+=13){let x=a+(c-a)*t/len,z=b+(d-b)*t/len;box(x-.26,3.27,z-.26,x+.26,3.49,z+.26,[.83,.84,.83]);tube(x,3.20,z,x+dx*1.25,3.04,z+dz*1.25,.056,[.938,.942,.934]);softOverhead.push([x,3.20,z,x+dx*1.25,3.04,z+dz*1.25,.10,'#fafbf8']);}}
-// Actual folded grey curtain at the open gallery junction; a discreet stack, not a blocking wall.
-for(let i=0;i<7;i++)box(271+i*.43,0,144.9,271+i*.43+.28,3.10,146.2,[.48+i*.012,.47+i*.012,.454+i*.01]);
+// Opening photograph DSC00516 shows the end of the display wall without an L-return or projecting curtain stack.
 // Opening photograph DSC00019: a shallower oak dining table with broad slab legs.
 const tables=[{cx:226,cz:171,hx:16.25,hz:6.4,chairZ:10.8},{cx:67,cz:164,hx:18,hz:10,chairZ:15}];
 for(const {cx,cz,hx,hz,chairZ} of tables){
@@ -203,12 +202,20 @@ quad([X(pa),-.003,Z(pb)],[X(pc),-.003,Z(pb)],[X(pc),-.003,Z(pd)],[X(pa),-.003,Z(
 // Actual entrance introduction vinyl and exterior framed exhibition poster, photographed at opening.
 panel('entry-title',350.32,242.0,'E',1.87,1.17,.89,'展览前言',88,1,{sign:true,flat:true,depth:.015});
 panel('entry-poster',352.7,304.2,'S',1.56,2.327,.38,'展览海报',353,1,{edge:[.56,.55,.51],noLabel:true,sourceType:'field-calibrated'});
-const vs=`attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aCol;attribute float aLit;uniform vec3 uEye,uRight,uUp,uFwd;uniform vec2 uLens; varying vec2 uv; varying vec3 pos,col;varying float lit;
-void main(){vec3 v=aPos-uEye;float z=dot(v,uFwd);gl_Position=vec4(dot(v,uRight)*uLens.x,dot(v,uUp)*uLens.y,1.00116*z-.11006,z);uv=aUV;pos=aPos;col=aCol;lit=aLit;}`;
-const fs=`precision mediump float;uniform sampler2D uTex,uMirror;uniform float textured,uReflection,uMirrorX,uMirrorReady;uniform vec2 uViewport;uniform vec3 uPlazaEye;varying vec2 uv;varying vec3 pos,col;varying float lit;
+const vs=`attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aCol;attribute float aLit;uniform vec3 uEye,uRight,uUp,uFwd;uniform vec2 uLens,uDepth; varying vec2 uv; varying vec3 pos,col;varying float lit;
+void main(){vec3 v=aPos-uEye;float z=dot(v,uFwd);gl_Position=vec4(dot(v,uRight)*uLens.x,dot(v,uUp)*uLens.y,uDepth.x*z+uDepth.y,z);uv=aUV;pos=aPos;col=aCol;lit=aLit;}`;
+const fs=`precision mediump float;
+uniform sampler2D uTex,uMirror;uniform float textured,uReflection,uMirrorX,uMirrorReady;
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+uniform highp vec2 uViewport;
+#else
+uniform vec2 uViewport;
+#endif
+uniform vec3 uPlazaEye;varying vec2 uv;varying vec3 pos,col;varying float lit;
 float rnd(vec2 p){return fract(sin(dot(mod(p,vec2(71.11,79.97)),vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec3 c=col;
  if(uReflection>.5&&pos.x<=uMirrorX+.008)discard;
+ if(lit>10.5){gl_FragColor=vec4(mix(col,vec3(.70,.71,.71),uReflection*.68),1.0);return;}
  if(lit>9.5){vec3 reflected=texture2D(uMirror,gl_FragCoord.xy/uViewport).rgb;gl_FragColor=vec4(mix(vec3(.73,.79,.79),reflected,uMirrorReady*.92),1.0);return;}
  // Fine diffuse frosting, with very low-contrast furniture visible through the glass.
  if(lit>8.5){float stripe=exp(-pow((pos.y-2.28-0.045*cos(pos.x*1.7))*4.2,2.0));
@@ -220,10 +227,10 @@ void main(){vec3 c=col;
  if(textured>0.5){vec4 texel=texture2D(uTex,uv);if(texel.a<.45)discard;c=texel.rgb;}else{
 float n=rnd(floor(pos.xz*106.0+pos.y*87.0))-.5;
 if(lit>.5&&lit<1.5){float up=smoothstep(.04,1.55,pos.y);float light=.925+.045*up;float repeat=cos(pos.x*2.05+pos.z*1.27);float beam=exp(-pow((pos.y-2.03)*1.12,2.0))*(.030+.070*repeat*repeat);c=c*(light+beam)+n*.004;}
-if(lit>1.5&&lit<2.5||lit>4.5&&lit<5.5){float n2=rnd(floor(pos.xz*146.0+13.0));float grit=(n+n2-.5)*.066;float reflection=.023*pow(.5+.5*cos(pos.x*1.38+pos.z*.72),3.0);c=c+grit+reflection;}
-if(lit>2.5&&lit<3.5){float seam=min(abs(fract(pos.x*.48)-.5),abs(fract(pos.z*.72)-.5));c=c+n*.035-(1.0-smoothstep(0.0,.003,seam))*.035;}
-if(lit>3.5&&lit<4.5){float seam=min(abs(fract((pos.x+pos.z)*3.1)-.5),abs(fract(pos.y*5.7)-.5));c=c+n*.02-(1.0-smoothstep(0.0,.017,seam))*.036;}
-if(lit>5.5){float seam=min(abs(fract(pos.x*.75)-.5),abs(fract(pos.z*.75)-.5));c=c+n*.028-(1.0-smoothstep(0.0,.007,seam))*.035;}
+if(lit>1.5&&lit<2.5||lit>4.5&&lit<5.5){float n2=rnd(floor(pos.xz*146.0+13.0));float grit=(n+n2-.5)*mix(.066,.020,uReflection);float reflection=.023*pow(.5+.5*cos(pos.x*1.38+pos.z*.72),3.0);c=c+grit+reflection;}
+if(lit>2.5&&lit<3.5){float seam=min(abs(fract(pos.x*.48)-.5),abs(fract(pos.z*.72)-.5));c=c+n*mix(.035,.010,uReflection)-(1.0-smoothstep(0.0,.003,seam))*.035;}
+if(lit>3.5&&lit<4.5){float seam=min(abs(fract((pos.x+pos.z)*3.1)-.5),abs(fract(pos.y*5.7)-.5));c=c+n*mix(.02,.007,uReflection)-(1.0-smoothstep(0.0,.017,seam))*.036;}
+if(lit>5.5){float seam=min(abs(fract(pos.x*.75)-.5),abs(fract(pos.z*.75)-.5));c=c+n*mix(.028,.009,uReflection)-(1.0-smoothstep(0.0,.007,seam))*.035;}
 
 }gl_FragColor=vec4(c,1.0);}`;
 function shader(type,src){let o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o;}
@@ -255,7 +262,7 @@ function init(){
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  for(const a of ['aPos','aUV','aCol','aLit'])attrs[a]=gl.getAttribLocation(prog,a);
- for(const u of ['uEye','uRight','uUp','uFwd','uLens','uTex','textured','uPlazaEye','uMirror','uReflection','uMirrorX','uMirrorReady','uViewport'])unifs[u]=gl.getUniformLocation(prog,u);
+ for(const u of ['uEye','uRight','uUp','uFwd','uLens','uDepth','uTex','textured','uPlazaEye','uMirror','uReflection','uMirrorX','uMirrorReady','uViewport'])unifs[u]=gl.getUniformLocation(prog,u);
  gl.uniform1i(unifs.uTex,0);gl.uniform1i(unifs.uMirror,1);gl.uniform1f(unifs.uMirrorX,X(mirror.x));gl.enable(gl.DEPTH_TEST);gl.clearColor(.72,.73,.73,1);
  for(const [key,data] of groups){
   let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
@@ -361,22 +368,30 @@ function software(){
   }
  }
 }
-let mirrorTarget=null;
+let mirrorTarget=null,mirrorDepthExt;
 function ensureMirrorTarget(w,h){
- const tw=Math.max(64,Math.round(w*.55)),th=Math.max(64,Math.round(h*.55));
+ const tw=Math.max(64,Math.round(w*.72)),th=Math.max(64,Math.round(h*.72));
  if(mirrorTarget?.w===tw&&mirrorTarget.h===th)return mirrorTarget;
- if(mirrorTarget){gl.deleteFramebuffer(mirrorTarget.f);gl.deleteRenderbuffer(mirrorTarget.d);gl.deleteTexture(mirrorTarget.t);}
- const f=gl.createFramebuffer(),t=gl.createTexture(),d=gl.createRenderbuffer();
+ if(mirrorTarget){gl.deleteFramebuffer(mirrorTarget.f);if(mirrorTarget.d)gl.deleteRenderbuffer(mirrorTarget.d);if(mirrorTarget.dt)gl.deleteTexture(mirrorTarget.dt);gl.deleteTexture(mirrorTarget.t);}
+ const f=gl.createFramebuffer(),t=gl.createTexture();let d=null,dt=null;
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,tw,th,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
- gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,tw,th);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
+ if(mirrorDepthExt===undefined)mirrorDepthExt=gl.getExtension('WEBGL_depth_texture')||null;
+ if(mirrorDepthExt){
+  dt=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,dt);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT,tw,th,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,dt,0);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,null,0);gl.deleteTexture(dt);dt=null;}
+ }
+ if(!dt){d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,tw,th);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);}
  const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
- mirrorTarget={f,t,d,w:tw,h:th,ok};return mirrorTarget;
+ mirrorTarget={f,t,d,dt,w:tw,h:th,ok};return mirrorTarget;
 }
-function setCamera(c,s,w,h){gl.uniform3fv(unifs.uEye,c.eye);gl.uniform3fv(unifs.uPlazaEye,c.eye);gl.uniform3fv(unifs.uFwd,c.forward);gl.uniform3fv(unifs.uUp,c.up);gl.uniform3fv(unifs.uRight,c.right);gl.uniform2f(unifs.uLens,s*h/w,s);}
+function setCamera(c,s,w,h,near=.09,far=95){gl.uniform3fv(unifs.uEye,c.eye);gl.uniform3fv(unifs.uPlazaEye,c.eye);gl.uniform3fv(unifs.uFwd,c.forward);gl.uniform3fv(unifs.uUp,c.up);gl.uniform3fv(unifs.uRight,c.right);gl.uniform2f(unifs.uLens,s*h/w,s);gl.uniform2f(unifs.uDepth,(far+near)/(far-near),-2*far*near/(far-near));}
 function drawScene(reflection=false){
  for(const {b,tex,num,glass,mirror:isMirror} of draws){
   if(reflection&&(isMirror||glass))continue;
@@ -394,11 +409,14 @@ function render(){
  const c=camera(),fov=lensFov(w/h),s=1/Math.tan(fov/2),mx=X(mirror.x);
  // Reflected camera uses the same projection; only draw a second pass when the mirror can be seen.
  const points=[mirror.z0,mirror.z1,(mirror.z0+mirror.z1)/2].map(zz=>[mx-c.eye[0],0,Z(zz)-c.eye[2]]);
- const visible=x>mirror.x&&x<mirror.x+115&&z>mirror.z0-65&&z<mirror.z1+15&&points.some(v=>{let d=v[0]*c.forward[0]+v[2]*c.forward[2],r=v[0]*c.right[0]+v[2]*c.right[2];return d>0&&Math.abs(r)<d*(w/h/s+.5);});
+ const projections=points.map(v=>[v[0]*c.forward[0]+v[2]*c.forward[2],v[0]*c.right[0]+v[2]*c.right[2]]);
+ const tanHalf=w/h/s+.16;
+ const visible=x>mirror.x&&x<mirror.x+220&&z>mirror.z0-150&&z<mirror.z1+70&&
+ !projections.every(([d,r])=>d<-.2)&&!projections.every(([d,r])=>r>Math.max(0,d)*tanHalf+.12)&&!projections.every(([d,r])=>r< -Math.max(0,d)*tanHalf-.12);
  let target=null;if(visible){target=ensureMirrorTarget(w,h);const sig=[x,z,yaw,pitch,textureEpoch].join('|');if(target.ok&&target.signature!==sig){target.signature=sig;
    const flip=v=>[-v[0],v[1],v[2]],rc={eye:[2*mx-c.eye[0],c.eye[1],c.eye[2]],forward:flip(c.forward),right:flip(c.right),up:flip(c.up)};
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,draws.find(d=>d.tex)?.tex);gl.activeTexture(gl.TEXTURE0);
-   gl.bindFramebuffer(gl.FRAMEBUFFER,target.f);gl.viewport(0,0,target.w,target.h);gl.uniform1f(unifs.uReflection,1);gl.uniform1f(unifs.uMirrorReady,0);setCamera(rc,s,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);drawScene(true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,target.f);gl.viewport(0,0,target.w,target.h);gl.uniform1f(unifs.uReflection,1);gl.uniform1f(unifs.uMirrorReady,0);setCamera(rc,s,w,h,clamp((c.eye[0]-mx)*.35,.12,1.65),65);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);drawScene(true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  }}
  gl.viewport(0,0,w,h);gl.uniform1f(unifs.uReflection,0);gl.uniform1f(unifs.uMirrorReady,target?.ok?1:0);gl.uniform2f(unifs.uViewport,w,h);
  // Bind a complete non-framebuffer texture even when not rendering reflection.
