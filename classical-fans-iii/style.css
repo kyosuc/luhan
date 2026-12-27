@@ -100,3 +100,10 @@ aside{color:#272821;--paper:#fbfaf7;--line:#e4ddd4;--muted:#625e59}aside button{
 #posterMark strong span:nth-child(4){background-position:100% 0%}
 
 #posterMark small{margin-top:3px}#posterMark .artist{margin-top:3px}#posterMark .dates{margin-top:2px}
+
+/* A compact, legible byline and exhibition date in the official poster's date format. */
+#posterMark .artist,#posterMark .edition{font-family:system-ui,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-weight:650;letter-spacing:.035em;color:#fff7f4}
+#posterMark .artist{margin-top:4px;font-size:13px}
+#posterMark .artist em{font:600 12px/1.15 system-ui,sans-serif;letter-spacing:.065em;color:#edb4ce;margin-left:5px}
+#posterMark .edition{margin-top:2px;font-size:11px;line-height:1.12}
+#posterMark .dates{font-family:"Courier New",Courier,monospace;font-weight:600;letter-spacing:.055em;font-size:clamp(11px,3.2vw,14px);margin-top:3px;white-space:nowrap}

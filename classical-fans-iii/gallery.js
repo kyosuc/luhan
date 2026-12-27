@@ -10,7 +10,7 @@ const walls=[
  [14,120,14,205],[14,120,138,120],[138,70,138,120],[138,70,163,70],[163,70,163,94],[163,94,351,94],
  [351,15,351,94],[351,15,485,15],[486,15,486,375],[338,375,486,375],[338,303,338,375],
  [338,303,349,303],[349,205,349,303],[14,205,349,205],
- [118,147,118,204],[167,100,167,139],[168,149,168,205],
+ [118,147,118,204],[167,100,167,139],[168,149,168,205],[118,149,168,149],
  [271,147,271,204],[351,139,351,167],[418,139,418,167],
  [417,36,417,95],[420.59,204,460.41,204],
  [340,303,368,303],[409,303,486,303]
@@ -77,15 +77,15 @@ function panel(key,cx,cz,faceDir,w,H,bottom,caption,src,count=1,opts={}){
  const right=[n[1],-n[0]],center=[X(cx),Z(cz)]; const p=(u,v,k=0)=>[center[0]+right[0]*u+n[0]*k,v,center[1]+right[1]*u+n[1]*k];
  const a=w/2,y=bottom,depth=opts.depth??(count===1?.034:.012),mounted=count===1&&!opts.flat&&!opts.sign;
  if(mounted&&key!=='east-arch-v3'){
-  const sc=opts.shadow||[.697,.701,.697],sc2=sc.map(v=>Math.min(.94,v+.09));
+  const sc=opts.shadow||[.697,.701,.697],sc2=opts.shadowSoft||sc.map(v=>Math.min(.94,v+.09)),shadowPlane=opts.shadowPlane??(depth-.025),back=opts.back??(depth-.025);
   // Short offset cast shadow from real overhead track fixtures, and a distinct board/frame side.
-  quad(p(-a-.012,y-.044,depth-.025),p(a+.028,y-.044,depth-.025),p(a+.028,y+H+.002,depth-.025),p(-a-.012,y+H+.002,depth-.025),sc2);
-  quad(p(-a+.002,y-.025,depth-.019),p(a+.017,y-.025,depth-.019),p(a+.017,y+H+.001,depth-.019),p(-a+.002,y+H+.001,depth-.019),sc);
-  const c=opts.edge||[.27,.26,.25],back=depth-.025;
-  quad(p(-a,y,back),p(a,y,back),p(a,y,depth),p(-a,y,depth),c.map(v=>v*.72));
-  quad(p(a,y,back),p(a,y+H,back),p(a,y+H,depth),p(a,y,depth),c.map(v=>v*.83));
-  quad(p(-a,y+H,back),p(-a,y,back),p(-a,y,depth),p(-a,y+H,depth),c.map(v=>Math.min(.96,v*1.04)));
-  quad(p(-a,y+H,back),p(a,y+H,back),p(a,y+H,depth),p(-a,y+H,depth),c);
+  quad(p(-a-.012,y-.044,shadowPlane),p(a+.028,y-.044,shadowPlane),p(a+.028,y+H+.002,shadowPlane),p(-a-.012,y+H+.002,shadowPlane),sc2);
+  quad(p(-a+.002,y-.025,shadowPlane+.006),p(a+.017,y-.025,shadowPlane+.006),p(a+.017,y+H+.001,shadowPlane+.006),p(-a+.002,y+H+.001,shadowPlane+.006),sc);
+  const c=opts.edge||[.27,.26,.25],side=opts.sideColors||[c,c,c,c];
+  quad(p(-a,y,back),p(a,y,back),p(a,y,depth),p(-a,y,depth),side[0].map(v=>v*.72));
+  quad(p(a,y,back),p(a,y+H,back),p(a,y+H,depth),p(a,y,depth),side[1].map(v=>v*.83));
+  quad(p(-a,y+H,back),p(-a,y,back),p(-a,y,depth),p(-a,y+H,depth),side[2].map(v=>Math.min(.96,v*1.04)));
+  quad(p(-a,y+H,back),p(a,y+H,back),p(a,y+H,depth),p(-a,y+H,depth),side[3]);
  }
  quad(p(-a,y,depth),p(a,y,depth),p(a,y+H,depth),p(-a,y+H,depth),[1,1,1],key,0);
  const item={key,point:center,n,right,w,H,y,caption,src,count,depth,sourceType:opts.sourceType,noninteractive:opts.sign||false};artItems.push(item);
@@ -165,9 +165,7 @@ for(const {cx,cz,hx,hz,chairZ} of tables){
   for(let dx of [-2.7,2.7])for(let dz of [-2.6,2.6])box(xx+dx-.24,0,zz+dz-.24,xx+dx+.24,.43,zz+dz+.24,dark);
  }
 }
-// DSC00217: shallow dark-tiled recess at the north-west end of the long gallery wall.
-box(139.18,.015,94.4,139.33,2.69,119.05,[.20,.21,.21],4);
-box(139.35,.001,94.35,163.8,.018,119.2,[.25,.26,.26],4);
+// Office approach: continuous white gallery partitions and the original grey floor, with no dark tiled insert.
 box(139.1,2.69,94,166.5,3.06,120,[.927,.926,.905],1);
 // Closed office: a slim metal-framed frosted glass door and matching transom.
 const officeDoor={x:118,z0:120.9,z1:147.1,h:3.43,doorH:2.58};
@@ -182,12 +180,16 @@ for(const [y0,y1] of [[.059,dh],[dh+.034,oh-.034]]){
 box(ox+.38,1.02,oz1-2.1,ox+.64,1.42,oz1-1.82,[.38,.40,.40]);
 box(ox+.18,1.02,oz1-2.1,ox+.64,1.07,oz1-1.82,[.38,.40,.40]);
 box(ox+.18,1.37,oz1-2.1,ox+.64,1.42,oz1-1.82,[.38,.40,.40]);
+const ownSideColors=[[[0.176,0.106,0.09],[0.412,0.447,0.482],[0.004,0.004,0.008],[0.027,0.02,0.024]],[[0.718,0.616,0.447],[0.686,0.533,0.361],[0.243,0.137,0.067],[0.294,0.137,0.035]],[[0.059,0.063,0.086],[0.635,0.576,0.525],[0.541,0.533,0.392],[0.631,0.553,0.561]],[[0.161,0.075,0.078],[0.773,0.604,0.506],[0.204,0.063,0.067],[0.498,0.294,0.333]],[[0.427,0.322,0.212],[0.235,0.208,0.192],[0.224,0.176,0.161],[0.122,0.114,0.11]],[[0.471,0.255,0.008],[0.18,0.125,0.078],[0.051,0.039,0.02],[0.082,0.055,0.016]],[[0.145,0.212,0.314],[0.09,0.255,0.404],[0.471,0.404,0.353],[0.09,0.157,0.275]],[[0.196,0.369,0.529],[0.239,0.365,0.565],[0.671,0.678,0.686],[0.627,0.749,0.878]]];
 const wallTitles=['前厅 · 暖粉展墙','东侧 · 暖粉展墙','北侧 · 灰蓝展墙','长廊 · 灰蓝展墙','桌区 · 暖粉展墙'];
 for(const [i,p] of window.PANELS.entries()){
- const base=panel(p.k,p.x,p.z,p.dir,p.w,p.h,p.b,wallTitles[i],p.v,p.parts.length,{flat:true,depth:.010,sourceType:p.k==='p4'?'field':'field-calibrated'});
+ const base=panel(p.k==='p4'?'p4-wall':p.k,p.x,p.z,p.dir,p.w,p.h,p.b,wallTitles[i],p.v,p.parts.length,{flat:true,depth:.010,sourceType:p.k==='p4'?'field':'field-calibrated'});
  for(const [j,a] of p.parts.entries()){
   const dx=(a.u-.5)*p.w,tx=p.x+base.right[0]*dx*scale,tz=p.z+base.right[1]*dx*scale,caption=wallTitles[i]+' · 作品 '+(j+1);
-  if(p.k==='p4')artItems.push({...base,key:a.k,point:base.point.map((v,k)=>v+base.right[k]*dx),w:a.w,H:a.h,y:a.b,count:1,hitOnly:true,caption});
+  if(p.k==='p4'){
+   const depth=(j===4||j===5)?.062:(a.h>.65?.052:.043);
+   panel(a.k,tx,tz,p.dir,a.w,a.h,a.b,caption,p.v,1,{depth,back:.013,shadowPlane:.012,shadow:[.075,.12,.18],shadowSoft:[.23,.32,.43],sideColors:ownSideColors[j],sourceType:'field'});
+  }
   else panel(a.k,tx,tz,p.dir,a.w,a.h,a.b,caption,a.photo,1,{depth:.052,edge:a.edge,shadow:p.paintColor?.map(v=>v/255*.68),noLabel:true,sourceType:'field-calibrated'});
  }
 }
@@ -245,7 +247,11 @@ function init(){
   for(const zz of [oz0,oz1-.44])softRects.push({a:ox-.37,b:zz,c:ox+.37,d:zz+.44,z0:0,z1:oh,kind:'metal'});
   for(const yy of [.025,dh,oh-.034])softRects.push({a:ox-.37,b:oz0,c:ox+.37,d:oz1,z0:yy,z1:yy+.034,kind:'metal'});
   for(const [a,c] of entrancePanes)softRects.push({a,b:302.35,c,d:302.65,z0:.075,z1:2.79,kind:'entryGlass'});
-  softRects.push({a:139.18,b:94.4,c:139.33,d:119.05,z0:.015,z1:2.69,kind:'darkwall'});
+  const ownArt=artItems.filter(a=>/^p4-[1-8]$/.test(a.key));
+  for(const a of ownArt){const cx=a.point[0]*scale+270,cz=a.point[1]*scale+160,c=ownSideColors[Number(a.key.slice(3))-1][2];
+   softRects.push({a:cx-a.w*scale/2,b:cz+.013*scale,c:cx+a.w*scale/2,d:cz+(a.depth-.0005)*scale,z0:a.y,z1:a.y+a.H,kind:'artBoard',color:'rgb('+c.map(v=>Math.round(v*245)).join(',')+')'});
+  }
+
   for(const {cx,cz,hx,hz,chairZ} of tables){
    softRects.push({a:cx-hx,b:cz-hz,c:cx+hx,d:cz+hz,z0:.70,z1:.76,kind:'wood'});
    for(const a of [-hx+.85,hx-3.0])softRects.push({a:cx+a,b:cz-hz+.35,c:cx+a+2.15,d:cz+hz-.35,z0:0,z1:.71,kind:'wood'});
@@ -352,10 +358,10 @@ function software(){
   for(const item of layers){
    let dist=item.d/scale;
    if(item.a){const a=item.a,img=softImages[a.key],top=horizon+(eye-a.y-a.H)*f/dist,ht=a.H*f/dist;
-    if(a.count===1&&a.key!=='east-arch-v3'&&!a.noninteractive){ctx2.fillStyle='#b4b6b3';ctx2.fillRect(i,top,1,ht+Math.min(7,ht*.035));ctx2.fillStyle='#848783';ctx2.fillRect(i,top,1,ht+Math.min(3,ht*.015));}
+    if(a.count===1&&a.key!=='east-arch-v3'&&!a.noninteractive){ctx2.fillStyle=a.key.startsWith('p4-')?'#243749':'#b4b6b3';ctx2.fillRect(i,top,1,ht+Math.min(7,ht*.035));ctx2.fillStyle=a.key.startsWith('p4-')?'#172633':'#848783';ctx2.fillRect(i,top,1,ht+Math.min(3,ht*.015));}
     if(img&&img.complete&&img.naturalWidth)ctx2.drawImage(img,Math.min(img.naturalWidth-1,Math.floor(item.uu*img.naturalWidth)),0,1,img.naturalHeight,i,top,1,ht);
    }else if(item.d<nearest){const o=item.o,y=horizon+(eye-o.z1)*f/dist,ht=(o.z1-o.z0)*f/dist;
-    ctx2.fillStyle=o.kind==='entryGlass'?'rgba(188,204,205,.15)':o.kind==='glass'?'rgba(214,218,217,.86)':o.kind==='metal'?'#707574':o.kind==='chair'?'#272929':o.kind==='desk'?'#383b3b':o.kind==='darkwall'?'#3f4241':'#a18363';ctx2.fillRect(i,y,1,ht);
+    ctx2.fillStyle=o.kind==='artBoard'?o.color:o.kind==='entryGlass'?'rgba(188,204,205,.15)':o.kind==='glass'?'rgba(214,218,217,.86)':o.kind==='metal'?'#707574':o.kind==='chair'?'#272929':o.kind==='desk'?'#383b3b':o.kind==='darkwall'?'#3f4241':'#a18363';ctx2.fillRect(i,y,1,ht);
    }
   }
  }
