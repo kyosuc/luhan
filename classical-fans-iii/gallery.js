@@ -114,9 +114,11 @@ extra.push([425.8,270.8,482.2,297.2]);
 box(484.45,0,256,485.0,2.83,300,[.19,.194,.19],4);
 box(476.8,.92,279,484.35,.99,299,[.265,.271,.272]);
 box(351,.32,268,361,.43,289,wood);box(353,0,271,357,.35,285,wood);extra.push([351,268,361,289]);
-// Entry glazing frame; leave the central opening walkable.
-for(const p of [343,368,409,448,481])box(p,.015,300,p+1.25,2.81,304,[.39,.33,.23]);
-box(342,2.80,300,483,2.94,304,[.39,.33,.23]);
+// The opening photograph shows a narrow bronze-toned metal glazing frame, not wooden posts.
+ // Keep only the actual open doorway jambs and lintel; eliminate the redundant post by the poster.
+const entryMetal=[.57,.53,.44];
+const entryFrame=[[367.7,.015,302.15,368.55,2.81,303.15],[408.45,.015,302.15,409.3,2.81,303.15],[367.7,2.80,302.15,409.3,2.88,303.15]];
+for(const f of entryFrame)box(...f,entryMetal);
 box(353,2.85,246,482,3.40,250,wallColor,1);
 // White soffits over transitions and free-standing partitions, with the exposed concrete/plenum above.
 for(const [a,b,c,d] of [[349,93,486,97],[351,201,486,205],[167,137,351,143],[270,144,285,150],[416,35,420,95],[117,146,122,205]]){
@@ -477,8 +479,8 @@ window.addEventListener('pointermove',e=>{
 function endPointer(e){
  if(e.pointerId===stickId)releaseStick();
  if(e.pointerId===drag?.id){
-  const tap=e.type==='pointerup'&&drag.from==='scene'&&!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8&&!viewerOpen();
-  releaseLook();if(tap)pick(e.clientX,e.clientY);
+  // The gallery is a walk-through: touching a painting no longer opens a separate image.
+  releaseLook();
  }
 }
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,endPointer);

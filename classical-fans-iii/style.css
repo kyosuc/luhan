@@ -82,3 +82,13 @@ header{align-items:flex-start;gap:8px;padding: max(21px,env(safe-area-inset-top)
 
 aside{position:fixed;right:18px;top:calc(max(15px,env(safe-area-inset-top)) + 54px);width:min(480px,calc(100vw - 36px));max-height:calc(100dvh - 105px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 45px #20191329;padding:15px;z-index:4}.paneltop{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}.paneltop button{font-size:22px;min-height:36px;width:40px;padding:0}.mapwrap{position:relative}.mapwrap img{display:block;width:100%;height:auto}.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}.jumps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.jumps button{font-size:14px;min-height:36px;padding:5px 9px}.muted{color:var(--muted);font-size:14px}.guide{margin:16px 0}.note{font-size:13px;border-top:1px solid var(--line);padding-top:12px}#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#grid button{padding:0;text-align:left;overflow:hidden;border-radius:4px}#grid img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}#grid span{display:block;padding:4px 8px;font-size:14px}
 aside{color:#272821;--paper:#fbfaf7;--line:#e4ddd4;--muted:#625e59}aside button{color:#272821;background:#fcfaf5;border-color:#ddd7ce;touch-action:manipulation}aside,#grid{touch-action:pan-y}#note{z-index:5}#fieldViewer{z-index:9}#detail[open]{grid-template-rows:minmax(0,1fr);outline:0}#detailImage{width:auto;height:auto;max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);min-height:0;outline:0}#detail:focus,#detail:focus-visible{outline:0}
+
+/* Classical Fans III: the pink square logotype and typewriter subtitle echo the printed poster. */
+#posterMark strong{display:inline-grid;grid-template-columns:repeat(4,1fr);gap:3px;letter-spacing:0;font-size:clamp(25px,6.7vw,33px);line-height:1;color:#251f23;text-shadow:none}
+#posterMark strong span{display:grid;place-items:center;width:1.23em;height:1.23em;background:#d19ab4;font-weight:600}
+#posterMark strong span:last-child{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1em}
+#posterMark small{margin-top:5px;color:#edb4ce;font:600 clamp(10px,2.85vw,14px)/1.15 "Courier New",Courier,monospace;letter-spacing:.025em}
+#posterMark .artist em,#posterMark .dates{font-family:"Courier New",Courier,monospace;color:#edb4ce}
+#posterMark .dates{letter-spacing:0;font-size:clamp(10px,3vw,13px);font-weight:600}
+#posterMark a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important}
+@media(max-height:460px){#posterMark strong{font-size:20px}}
