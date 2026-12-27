@@ -2,6 +2,7 @@
 const $=s=>document.querySelector(s), canvas=$('#scene'), gl=canvas.getContext('webgl',{antialias:true,alpha:false});
 let ctx2=null, softImages={}, softRects=[];
 const scale=13, X=x=>(x-270)/scale,Z=z=>(z-160)/scale;
+const plazaTheme=3; // Approved C: warm gray, softly diffused horizon.
 const rooms=[
  [14,120,168,204],[139,70,168,120],[167,94,352,204],
  [351,15,486,206],[348,203,486,304],[338,300,486,375]
@@ -19,7 +20,7 @@ const extra=[];
 const isPlazaEdge=([a,b,c,d])=>b===375&&d===375;
 const isRemovedOfficeScreen=([a,b,c,d])=>a===167&&b===100&&c===167&&d===139;
 const marks=[
- {n:'入口',x:384,z:343,yaw:0},
+ {n:'入口',x:394,z:343,yaw:0},
  {n:'前厅',x:377,z:257,yaw:0},
  {n:'前厅隔墙背面',x:443,z:174,yaw:Math.PI},
  {n:'东区隔墙正面',x:456,z:61,yaw:-Math.PI/2},
@@ -102,7 +103,7 @@ rooms.forEach(([a,b,c,d],j)=>{
 // Light strips visibly cross the grey terrazzo along the freestanding partitions and junctions.
 for(const f of [[345,94,356,205],[413.5,35,422.5,205],[166,143,352,152],[166,198.5,349,205],[265.5,147,276.5,204],[351,199,486,208],[351,297,486,304],[351,136,486,142]])floorBand(...f);
 box(340,-.066,253,484,.001,303,[.37,.375,.377],2);
-box(338,-.066,304,486,.001,375,[.65,.655,.655],0);
+box(338,-.066,304,486,.001,375,[.65,.655,.655],7);
 box(348,.005,252,486,.014,254,[.69,.70,.70]);
 walls.forEach((wall,j)=>{if(!isPlazaEdge(wall)&&!isRemovedOfficeScreen(wall))slabWall(wall,j);});
 // The outside is deliberately unlit; only the interior gallery retains its exhibition lighting.
@@ -136,6 +137,37 @@ for(const [a,c] of entrancePanes){
  const m=a<385?c:a;box(m-.25,.045,302.12,m+.25,2.8,302.88,[.54,.49,.39]);
  extra.push([a,301.9,c,303.1]);
 }
+
+// Entrance leaf geometry (film reference). Left leaf is fixed; right leaf is hinged at 400/302.9.
+const entryDoor={a:377.3,m:388.65,c:400,z:302.9,w:11.35,maxAngle:88*Math.PI/180};
+let doorProgress=0,doorTarget=0;
+const doorEase=()=>doorProgress*doorProgress*(3-2*doorProgress);
+const doorAngle=()=>entryDoor.maxAngle*doorEase();
+function entrySegments(){
+ const d=entryDoor,t=doorAngle();
+ return [[d.a,d.z,d.m,d.z],[d.c,d.z,d.c-d.w*Math.cos(t),d.z-d.w*Math.sin(t)]];
+}
+function updateEntryDoor(dt){
+ const near=Math.abs(x-entryDoor.m)<27&&Math.abs(z-entryDoor.z)<32;
+ const hold=Math.abs(x-entryDoor.m)<34&&Math.abs(z-entryDoor.z)<40;
+ if(near)doorTarget=1;else if(!hold)doorTarget=0;
+ const rate=doorTarget?1/.85:1/1.25;
+ doorProgress=clamp(doorProgress+(doorTarget?1:-1)*dt*rate,0,1);
+}
+function segmentDistance(px,pz,seg){
+ const [a,b,c,d]=seg,dx=c-a,dz=d-b,u=clamp(((px-a)*dx+(pz-b)*dz)/(dx*dx+dz*dz),0,1);
+ return Math.hypot(px-(a+u*dx),pz-(b+u*dz));
+}
+function entryDoorBlocks(xx,zz){return entrySegments().some(seg=>segmentDistance(xx,zz,seg)<2.50);}
+for(const [tag,a,c] of [['L',entryDoor.a,entryDoor.m],['R',entryDoor.m,entryDoor.c]]){
+ const start=groups.get('flat').length, bronze=[.52,.47,.36];
+ for(const m of [a,c-.52])box(m,.035,302.7,m+.52,2.8,303.25,bronze);
+ box(a,.035,302.7,c,.085,303.25,bronze);box(a,2.73,302.7,c,2.8,303.25,bronze);
+ const h=(a+c)/2;box(h-.2,1.0,303.2,h+.2,1.38,303.55,bronze);
+ const own=groups.get('flat').splice(start);groups.set('door'+tag+'-metal',own);
+ quad([X(a+.52),.085,Z(302.9)],[X(c-.52),.085,Z(302.9)],[X(c-.52),2.73,Z(302.9)],[X(a+.52),2.73,Z(302.9)],[.74,.79,.79],'door'+tag+'-glass',9);
+}
+const untexturedGroup=key=>key==='flat'||key==='office-glass'||key==='entry-glass'||key==='mirror'||key.startsWith('doorL-')||key.startsWith('doorR-');
 box(353,2.85,246,482,3.40,250,wallColor,1);
 // White soffits over transitions and free-standing partitions, with the exposed concrete/plenum above.
 for(const [a,b,c,d] of [[349,93,486,97],[351,201,486,205],[167,137,351,143],[416,35,420,95],[117,146,122,205]]){
@@ -202,13 +234,15 @@ for(const a of window.WORKS){
 const plazaFloor=[[-1400,375,2200,2200]];
 const [pa,pb,pc,pd]=plazaFloor[0];
 quad([X(pa),-.003,Z(pb)],[X(pc),-.003,Z(pb)],[X(pc),-.003,Z(pd)],[X(pa),-.003,Z(pd)],[.66,.665,.665],'flat',7);
+// Sky background beyond collision boundary: the gradient has no visible end or geometry seams.
+quad([X(-1200),-.01,Z(1300)],[X(1900),-.01,Z(1300)],[X(1900),120,Z(1300)],[X(-1200),120,Z(1300)],[.72,.73,.73],'flat',13);
 // Actual entrance introduction vinyl and exterior framed exhibition poster, photographed at opening.
 panel('entry-title',350.32,242.0,'E',1.87,1.17,.89,'展览前言',88,1,{sign:true,flat:true,depth:.015});
 panel('entry-poster',352.7,304.2,'S',1.56,2.327,.38,'展览海报',353,1,{edge:[.56,.55,.51],noLabel:true,sourceType:'field-calibrated'});
-const vs=`attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aCol;attribute float aLit;uniform vec3 uEye,uRight,uUp,uFwd;uniform vec2 uLens,uDepth; varying vec2 uv; varying vec3 pos,col;varying float lit;
-void main(){vec3 v=aPos-uEye;float z=dot(v,uFwd);gl_Position=vec4(dot(v,uRight)*uLens.x,dot(v,uUp)*uLens.y,uDepth.x*z+uDepth.y,z);uv=aUV;pos=aPos;col=aCol;lit=aLit;}`;
+const vs=`attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aCol;attribute float aLit;uniform vec3 uEye,uRight,uUp,uFwd;uniform vec2 uLens,uDepth;uniform vec3 uHinge;uniform vec2 uTurn; varying vec2 uv; varying vec3 pos,col;varying float lit;
+void main(){vec3 r=aPos-uHinge;vec3 pp=vec3(r.x*uTurn.x-r.z*uTurn.y,r.y,r.x*uTurn.y+r.z*uTurn.x)+uHinge;vec3 v=pp-uEye;float z=dot(v,uFwd);gl_Position=vec4(dot(v,uRight)*uLens.x,dot(v,uUp)*uLens.y,uDepth.x*z+uDepth.y,z);uv=aUV;pos=pp;col=aCol;lit=aLit;}`;
 const fs=`precision mediump float;
-uniform sampler2D uTex,uMirror;uniform float textured,uReflection,uMirrorX,uMirrorReady;
+uniform sampler2D uTex,uMirror;uniform float textured,uReflection,uMirrorX,uMirrorReady,uTheme;
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 uniform highp vec2 uViewport;
 #else
@@ -216,8 +250,15 @@ uniform vec2 uViewport;
 #endif
 uniform vec3 uPlazaEye;varying vec2 uv;varying vec3 pos,col;varying float lit;
 float rnd(vec2 p){return fract(sin(dot(mod(p,vec2(71.11,79.97)),vec2(12.9898,78.233)))*43758.5453);}
+vec3 nearGround(){if(uTheme<.5)return vec3(.66,.665,.665);if(uTheme<1.5)return vec3(.62,.64,.65);if(uTheme<2.5)return vec3(.49,.55,.60);if(uTheme<3.5)return vec3(.66,.64,.60);return vec3(.53,.55,.56);}
+vec3 horizonColor(){if(uTheme<.5)return vec3(.72,.73,.73);if(uTheme<1.5)return vec3(.86,.88,.88);if(uTheme<2.5)return vec3(.65,.71,.77);if(uTheme<3.5)return vec3(.89,.85,.78);return vec3(.74,.75,.76);}
+vec3 highSky(){if(uTheme<.5)return vec3(.72,.73,.73);if(uTheme<1.5)return vec3(.77,.80,.82);if(uTheme<2.5)return vec3(.42,.51,.63);if(uTheme<3.5)return vec3(.77,.72,.68);return vec3(.46,.48,.51);}
 void main(){vec3 c=col;
  if(uReflection>.5&&pos.x<=uMirrorX+.008)discard;
+ if(lit>12.5){vec3 dir=normalize(pos-uPlazaEye);float lift=smoothstep(0.0,.48,max(dir.y,0.0));vec3 sky=mix(horizonColor(),highSky(),lift);
+  float glow=exp(-pow((dir.x+.26)*2.4,2.0)-pow((dir.y-.12)*5.0,2.0));
+  if(uTheme>.5)sky+=glow*vec3(.055,.05,.043)*smoothstep(0.0,.12,dir.y);
+  gl_FragColor=vec4(sky,1.0);return;}
  if(lit>10.5){gl_FragColor=vec4(mix(col,vec3(.70,.71,.71),uReflection*.68),1.0);return;}
  if(lit>9.5){vec3 reflected=texture2D(uMirror,gl_FragCoord.xy/uViewport).rgb;gl_FragColor=vec4(mix(vec3(.73,.79,.79),reflected,uMirrorReady*.92),1.0);return;}
  // Fine diffuse frosting, with very low-contrast furniture visible through the glass.
@@ -228,7 +269,11 @@ void main(){vec3 c=col;
  if(lit>7.5){float grain=rnd(floor(vec2(pos.y,pos.z)*230.0))-.5;
   gl_FragColor=vec4(col+grain*.022,.86);return;}
  if(lit>6.5){float d=length(pos.xz-uPlazaEye.xz);
-  vec3 haze=mix(col,vec3(.72,.73,.73),smoothstep(3.5,38.0,d));
+  vec3 haze=mix(nearGround(),horizonColor(),smoothstep(4.0,36.0,d));
+  if(uTheme>.5){float glow=exp(-pow((pos.x-uPlazaEye.x+3.5)*.065,2.0)-pow((d-14.0)*.062,2.0));haze+=glow*.065*(1.0-smoothstep(23.0,36.0,d));
+  if(uTheme>1.5&&uTheme<2.5)haze+=exp(-pow((pos.x+pos.z*.5-13.0)*.35,2.0))*.035*(1.0-smoothstep(15.0,36.0,d));
+  if(uTheme>2.5&&uTheme<3.5)haze+=exp(-pow((pos.x+pos.z*.65-16.0)*.18,2.0))*.08*(1.0-smoothstep(10.0,36.0,d));
+  if(uTheme>3.5)haze-=exp(-pow((pos.x-uPlazaEye.x-2.0)*.22,2.0))*.035*(1.0-smoothstep(9.0,36.0,d));}
   gl_FragColor=vec4(haze,1.0);return;}
  if(textured>0.5){vec4 texel=texture2D(uTex,uv);if(texel.a<.45)discard;c=texel.rgb;}else{
 float n=rnd(floor(pos.xz*106.0+pos.y*87.0))-.5;
@@ -265,19 +310,19 @@ function init(){
     for(const dx of [-2.7,2.7])for(const dz of [-2.6,2.6])softRects.push({a:xx+dx-.24,b:zz+dz-.24,c:xx+dx+.24,d:zz+dz+.24,z0:0,z1:.43,kind:'chair'});
    }
   }
-  for(const [k,v] of groups)if(k!=='flat'&&k!=='office-glass'&&k!=='entry-glass'&&k!=='mirror'){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
+  for(const [k,v] of groups)if(!untexturedGroup(k)){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
   groups.clear();ready=true;requestAnimationFrame(step);return;
  }
  prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  for(const a of ['aPos','aUV','aCol','aLit'])attrs[a]=gl.getAttribLocation(prog,a);
- for(const u of ['uEye','uRight','uUp','uFwd','uLens','uDepth','uTex','textured','uPlazaEye','uMirror','uReflection','uMirrorX','uMirrorReady','uViewport'])unifs[u]=gl.getUniformLocation(prog,u);
- gl.uniform1i(unifs.uTex,0);gl.uniform1i(unifs.uMirror,1);gl.uniform1f(unifs.uMirrorX,X(mirror.x));gl.enable(gl.DEPTH_TEST);gl.clearColor(.72,.73,.73,1);
+ for(const u of ['uEye','uRight','uUp','uFwd','uLens','uDepth','uTex','textured','uPlazaEye','uMirror','uReflection','uMirrorX','uMirrorReady','uViewport','uHinge','uTurn','uTheme'])unifs[u]=gl.getUniformLocation(prog,u);
+ gl.uniform1i(unifs.uTex,0);gl.uniform1i(unifs.uMirror,1);gl.uniform1f(unifs.uTheme,plazaTheme);gl.uniform1f(unifs.uMirrorX,X(mirror.x));gl.enable(gl.DEPTH_TEST);gl.clearColor(.72,.73,.73,1);
  for(const [key,data] of groups){
   let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
   let tex=null;
-  if(key!=='flat'&&key!=='office-glass'&&key!=='entry-glass'&&key!=='mirror'){
+  if(!untexturedGroup(key)){
    tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([223,214,199,255]));
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -293,7 +338,7 @@ function init(){
     let ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,4);
    };img.src='art/'+key+'.webp';
   }
-  draws.push({b,tex,num:data.length/9,glass:key==='office-glass'||key==='entry-glass',mirror:key==='mirror'});
+  draws.push({b,tex,num:data.length/9,glass:key.endsWith('glass'),mirror:key==='mirror',swing:key.startsWith('doorR-')});
  }
  draws.sort((a,b)=>Number(a.glass)-Number(b.glass));
  groups.clear();ready=true;requestAnimationFrame(step);
@@ -305,12 +350,13 @@ function software(){
  const h=Math.round(w*canvas.clientHeight/canvas.clientWidth);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const cf=lensFov(w/h), f=h/2/Math.tan(cf/2), horizon=h/2+Math.tan(pitch)*f;
- const a=ctx2.createLinearGradient(0,0,0,h);a.addColorStop(0,z>304?'#b8baba':'#bfc1bf');a.addColorStop(clamp(horizon/h,.18,.79),z>304?'#b8baba':'#e5e6e3');a.addColorStop(1,z>304?'#b8baba':'#a0a2a3');
+ const pal=[null,['#c4ccd1','#dbe0e0','#9fa3a6'],['#6b829d','#a6b5c4','#7d8c99'],['#c4b8ad','#e3dac7','#aaa59c'],['#777c84','#bcbfc2','#878c8e']][plazaTheme],lookingOutside=z>240&&Math.cos(yaw)<-.25;
+ const a=ctx2.createLinearGradient(0,0,0,h);a.addColorStop(0,lookingOutside?pal[0]:z>304?'#b8baba':'#bfc1bf');a.addColorStop(clamp(horizon/h,.18,.79),lookingOutside?pal[1]:z>304?'#b8baba':'#e5e6e3');a.addColorStop(1,lookingOutside?pal[2]:z>304?'#b8baba':'#a0a2a3');
  ctx2.fillStyle=a;ctx2.fillRect(0,0,w,h);
- const fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw),half=w*.5, eye=1.58,wallDepth=new Float32Array(w);
+ const fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw),half=w*.5, eye=1.58,wallDepth=new Float32Array(w),doorLines=entrySegments(),frontDoorFrames=[];
  function planePoly(arr,height,color){let ps=arr.map(([xx,zz])=>[(xx-x)*rx+(zz-z)*rz,(xx-x)*fx+(zz-z)*fz]);let clipped=[];for(let i=0;i<ps.length;i++){let a=ps[i],b=ps[(i+1)%ps.length],ia=a[1]>.8,ib=b[1]>.8;if(ia)clipped.push(a);if(ia!==ib){let t=(.8-a[1])/(b[1]-a[1]);clipped.push([a[0]+t*(b[0]-a[0]),.8]);}}if(clipped.length<3)return;ctx2.fillStyle=color;ctx2.beginPath();clipped.forEach(([xx,zz],i)=>{let px=half+xx*f/zz,py=horizon+(eye-height)*scale*f/zz;if(i)ctx2.lineTo(px,py);else ctx2.moveTo(px,py)});ctx2.closePath();ctx2.fill();}
  // A seamless neutral grey field beyond the facade, with no paving/grid pattern.
- if(z>240){const hy=clamp(horizon,0,h-1),pg=ctx2.createLinearGradient(0,hy,0,h);pg.addColorStop(0,'#b8baba');pg.addColorStop(.30,'#a9abab');pg.addColorStop(1,'#a6a7a7');for(const [a,b,c,d] of plazaFloor)planePoly([[a,b],[c,b],[c,d],[a,d]],0,pg);}
+ if(z>240){const hy=clamp(horizon,0,h-1),pg=ctx2.createLinearGradient(0,hy,0,h);pg.addColorStop(0,pal[1]);pg.addColorStop(.30,pal[2]);pg.addColorStop(1,pal[2]);for(const [a,b,c,d] of [...plazaFloor,[338,304,486,375]])planePoly([[a,b],[c,b],[c,d],[a,d]],0,pg);}
  for(const [a,b,c,d] of floorBands)planePoly([[a,b],[c,b],[c,d],[a,d]],0,'#d0d0c8');
  for(const [a,b,c,d,y] of ceilingDetails)planePoly([[a,b],[c,b],[c,d],[a,d]],y,'#e1e2de');
  for(let i=0;i<w;i++){
@@ -322,6 +368,12 @@ function software(){
    if(d<.2||d>Math.min(Math.max(tx1,tx2),Math.max(tz1,tz2)))continue;
    if(o.kind==='wall'&&d<nearest){nearest=d;axis=ex>ez?0:1;wallH=o.z1;}
    else if(o.kind!=='wall')layers.push({d,o});
+  }
+  for(const seg of doorLines){
+   const [ax,az,bx,bz]=seg,ex=bx-ax,ez=bz-az,den=dx*ez-dz*ex;
+   if(Math.abs(den)<1e-8)continue;
+   const qx=ax-x,qz=az-z,dd=(qx*ez-qz*ex)/den,u=(qx*dz-qz*dx)/den;
+   if(dd>.2&&u>=0&&u<=1&&dd<nearest)layers.push({d:dd,o:{kind:'swingDoor',u,z0:.035,z1:2.8}});
   }
   wallDepth[i]=Math.min(nearest,...layers.filter(item=>item.o.kind==='glass').map(item=>item.d));
   const extFace=z>304&&z+nearest*dz>=303.65,rel=nearest/scale,top=horizon+(eye-wallH)*f/rel,bottom=horizon+eye*f/rel,p=extFace?181:clamp(Math.round(242-axis*4-rel*.44),215,244);
@@ -365,6 +417,15 @@ function software(){
     if(a.count===1&&a.key!=='east-arch-v3'&&!a.noninteractive){ctx2.fillStyle=a.key.startsWith('p4-')?'#243749':'#b4b6b3';ctx2.fillRect(i,top,1,ht+Math.min(7,ht*.035));ctx2.fillStyle=a.key.startsWith('p4-')?'#172633':'#848783';ctx2.fillRect(i,top,1,ht+Math.min(3,ht*.015));}
     if(img&&img.complete&&img.naturalWidth)ctx2.drawImage(img,Math.min(img.naturalWidth-1,Math.floor(item.uu*img.naturalWidth)),0,1,img.naturalHeight,i,top,1,ht);
    }else if(item.d<nearest){const o=item.o,y=horizon+(eye-o.z1)*f/dist,ht=(o.z1-o.z0)*f/dist;
+    if(o.kind==='swingDoor'){
+     const frame='#8b7d5f',edge=.52/entryDoor.w;
+     if(o.u<edge||o.u>1-edge){ctx2.fillStyle=frame;ctx2.fillRect(i,y,1,ht);frontDoorFrames.push([i,y,ht]);}
+     else{
+      ctx2.fillStyle='rgba(188,204,205,.15)';ctx2.fillRect(i,y,1,ht);
+      ctx2.fillStyle=frame;const top=Math.max(1,.07*f/dist),bottom=Math.max(1,.05*f/dist);ctx2.fillRect(i,y,1,top);ctx2.fillRect(i,y+ht-.05*f/dist,1,bottom);frontDoorFrames.push([i,y,top],[i,y+ht-.05*f/dist,bottom]);
+      if(Math.abs(o.u-.5)<.2/entryDoor.w){const hy=horizon+(eye-1.38)*f/dist,hh=.38*f/dist;ctx2.fillRect(i,hy,1,hh);frontDoorFrames.push([i,hy,hh]);}
+     }continue;
+    }
     ctx2.fillStyle=o.kind==='artBoard'?o.color:o.kind==='entryGlass'?'rgba(188,204,205,.15)':o.kind==='glass'?'rgba(214,218,217,.86)':o.kind==='metal'?'#707574':o.kind==='chair'?'#272929':o.kind==='desk'?'#383b3b':o.kind==='darkwall'?'#3f4241':'#a18363';ctx2.fillRect(i,y,1,ht);
    }
   }
@@ -377,6 +438,8 @@ function software(){
    if(visible&&prev){ctx2.lineWidth=clamp(thick*scale*f/Math.max(1,(q[2]+prev[2])/2),.7,30);ctx2.beginPath();ctx2.moveTo(prev[0],prev[1]);ctx2.lineTo(q[0],q[1]);ctx2.stroke();}prev=visible?q:null;}
   }
  }
+ // Bronze foreground leaf frames must occlude the more distant overhead lighting.
+ ctx2.fillStyle='#8b7d5f';for(const [i,y,h] of frontDoorFrames)ctx2.fillRect(i,y,1,h);
 }
 let mirrorTarget=null,mirrorDepthExt;
 function ensureMirrorTarget(w,h){
@@ -403,8 +466,9 @@ function ensureMirrorTarget(w,h){
 }
 function setCamera(c,s,w,h,near=.09,far=95){gl.uniform3fv(unifs.uEye,c.eye);gl.uniform3fv(unifs.uPlazaEye,c.eye);gl.uniform3fv(unifs.uFwd,c.forward);gl.uniform3fv(unifs.uUp,c.up);gl.uniform3fv(unifs.uRight,c.right);gl.uniform2f(unifs.uLens,s*h/w,s);gl.uniform2f(unifs.uDepth,(far+near)/(far-near),-2*far*near/(far-near));}
 function drawScene(reflection=false){
- for(const {b,tex,num,glass,mirror:isMirror} of draws){
+ for(const {b,tex,num,glass,mirror:isMirror,swing} of draws){
   if(reflection&&(isMirror||glass))continue;
+  const ang=swing?doorAngle():0;gl.uniform3f(unifs.uHinge,swing?X(entryDoor.c):0,0,swing?Z(entryDoor.z):0);gl.uniform2f(unifs.uTurn,Math.cos(ang),Math.sin(ang));
   if(glass){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
   gl.bindBuffer(gl.ARRAY_BUFFER,b);
   for(const [key,sz,off] of [['aPos',3,0],['aUV',2,3],['aCol',3,5],['aLit',1,8]]){gl.enableVertexAttribArray(attrs[key]);gl.vertexAttribPointer(attrs[key],sz,gl.FLOAT,false,36,off*4);}
@@ -423,7 +487,7 @@ function render(){
  const tanHalf=w/h/s+.16;
  const visible=x>mirror.x&&x<mirror.x+220&&z>mirror.z0-150&&z<mirror.z1+70&&
  !projections.every(([d,r])=>d<-.2)&&!projections.every(([d,r])=>r>Math.max(0,d)*tanHalf+.12)&&!projections.every(([d,r])=>r< -Math.max(0,d)*tanHalf-.12);
- let target=null;if(visible){target=ensureMirrorTarget(w,h);const sig=[x,z,yaw,pitch,textureEpoch].join('|');if(target.ok&&target.signature!==sig){target.signature=sig;
+ let target=null;if(visible){target=ensureMirrorTarget(w,h);const sig=[x,z,yaw,pitch,textureEpoch,doorProgress].join('|');if(target.ok&&target.signature!==sig){target.signature=sig;
    const flip=v=>[-v[0],v[1],v[2]],rc={eye:[2*mx-c.eye[0],c.eye[1],c.eye[2]],forward:flip(c.forward),right:flip(c.right),up:flip(c.up)};
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,draws.find(d=>d.tex)?.tex);gl.activeTexture(gl.TEXTURE0);
    gl.bindFramebuffer(gl.FRAMEBUFFER,target.f);gl.viewport(0,0,target.w,target.h);gl.uniform1f(unifs.uReflection,1);gl.uniform1f(unifs.uMirrorReady,0);setCamera(rc,s,w,h,clamp((c.eye[0]-mx)*.35,.12,1.65),65);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);drawScene(true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
@@ -435,7 +499,7 @@ function render(){
 }
 function walkable(xx,zz){
  // The former office is private, including map jumps and keyboard/touch movement.
- if(xx<officeDoor.x+3.4)return false;
+ if(xx<officeDoor.x+3.4||entryDoorBlocks(xx,zz))return false;
  if(!rooms.some(([a,b,c,d])=>xx>a&&xx<c&&zz>b&&zz<d))return false;
  if(walls.some(([a,b,c,d])=>!isRemovedOfficeScreen([a,b,c,d])&&xx>=Math.min(a,c)-3.4&&xx<=Math.max(a,c)+3.4&&zz>=Math.min(b,d)-3.4&&zz<=Math.max(b,d)+3.4))return false;
  return !extra.some(([a,b,c,d])=>xx>a-2.6&&xx<c+2.6&&zz>b-2.6&&zz<d+2.6);
@@ -450,7 +514,7 @@ function drawMap(){
 }
 let time=0,softQuietAt=0,softMoving=false,softSignature='';
 function step(t){
- let dt=Math.min(.045,(t-time)/1000);time=t;
+ let dt=Math.min(.045,(t-time)/1000);time=t;updateEntryDoor(dt);
  if(started && !viewerOpen()){
   let f=joy.z+(keys.has('w')||keys.has('ArrowUp')?1:0)-(keys.has('s')||keys.has('ArrowDown')?1:0);
   let k=joy.x+(keys.has('d')?1:0)-(keys.has('a')?1:0);
@@ -460,11 +524,11 @@ function step(t){
   const dx=v*(f*Math.sin(yaw)+k*Math.cos(yaw)),dz=v*(-f*Math.cos(yaw)+k*Math.sin(yaw));
   if(walkable(x+dx,z))x+=dx;if(walkable(x,z+dz))z+=dz;
  }
- syncField(t);window.galleryPosition={x,z,yaw,pitch,levelView};
+ syncField(t);window.galleryPosition={x,z,yaw,pitch,levelView,entryDoorOpen:doorEase()};
  if(!ctx2){render();}else{
   if(joy.x||joy.z||keys.size||drag?.active)softQuietAt=t+230;
   softMoving=t<softQuietAt;
-  const sig=[x,z,yaw,pitch,canvas.clientWidth,canvas.clientHeight,softMoving,Object.values(softImages).filter(i=>i.complete).length].join('|');
+  const sig=[x,z,yaw,pitch,canvas.clientWidth,canvas.clientHeight,softMoving,Math.round(doorProgress*100),Object.values(softImages).filter(i=>i.complete).length].join('|');
   if(sig!==softSignature&&t-(window.softLast||0)>28){render();softSignature=sig;window.softLast=t;}
  }
  drawMap();requestAnimationFrame(step);
@@ -486,7 +550,7 @@ function openPanel(n){
  for(const i of ['map','refs'])$('#'+i).hidden=i!==n?true:!$('#'+i).hidden;
  drawMap();
 }
-$('#home').onclick=()=>{clearInput();moveTo(marks[0].x,marks[0].z,0);};
+$('#home').onclick=()=>{clearInput();doorTarget=0;doorProgress=0;moveTo(marks[0].x,marks[0].z,0);};
 for(const b of document.querySelectorAll('aside .close'))b.onclick=()=>b.closest('aside').hidden=true;
 for(const m of marks){let b=document.createElement('button');b.textContent=m.n;b.onclick=()=>{moveTo(m.x,m.z,m.yaw);$('#map').hidden=true;};$('.jumps').append(b);}
 $('#loc').onclick=e=>{let b=e.currentTarget.getBoundingClientRect();const xx=(e.clientX-b.left)/b.width*505,zz=(e.clientY-b.top)/b.height*393;if(walkable(xx,zz)){moveTo(xx,zz,yaw);$('#map').hidden=true;}};
