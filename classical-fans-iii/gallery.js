@@ -17,6 +17,7 @@ const walls=[
 ];
 const extra=[];
 const isPlazaEdge=([a,b,c,d])=>b===375&&d===375;
+const isRemovedOfficeScreen=([a,b,c,d])=>a===167&&b===100&&c===167&&d===139;
 const marks=[
  {n:'入口',x:384,z:343,yaw:0},
  {n:'前厅',x:377,z:257,yaw:0},
@@ -103,7 +104,7 @@ for(const f of [[345,94,356,205],[413.5,35,422.5,205],[166,143,352,152],[166,198
 box(340,-.066,253,484,.001,303,[.37,.375,.377],2);
 box(338,-.066,304,486,.001,374,[.52,.535,.54],6);
 box(348,.005,252,486,.014,254,[.69,.70,.70]);
-walls.forEach((wall,j)=>{if(!isPlazaEdge(wall))slabWall(wall,j);});
+walls.forEach((wall,j)=>{if(!isPlazaEdge(wall)&&!isRemovedOfficeScreen(wall))slabWall(wall,j);});
 // VIEW 1–4 and plan: the dark reception sits in the front-right recess, not in front of the still-life wall.
 // Low counter with a thin top; the tall dark finish lies flush against the perimeter, never a freestanding obstruction.
 const reception={a:427,b:272,c:481,d:296};
@@ -207,7 +208,7 @@ function init(){
  if(!gl){
   ctx2=canvas.getContext('2d',{alpha:false});
   if(!ctx2)throw Error('No canvas renderer');
-  softRects=walls.flatMap(([a,b,c,d],j)=>isPlazaEdge([a,b,c,d])?[]:[{a:Math.min(a,c)-1.15,b:Math.min(b,d)-1.15,c:Math.max(a,c)+1.15,d:Math.max(b,d)+1.15,z0:0,z1:j<14?3.88:3.43,kind:'wall'}]);
+  softRects=walls.flatMap(([a,b,c,d],j)=>(isPlazaEdge([a,b,c,d])||isRemovedOfficeScreen([a,b,c,d]))?[]:[{a:Math.min(a,c)-1.15,b:Math.min(b,d)-1.15,c:Math.max(a,c)+1.15,d:Math.max(b,d)+1.15,z0:0,z1:j<14?3.88:3.43,kind:'wall'}]);
   softRects.push({a:425.8,b:270.8,c:482.2,d:297.2,z0:0,z1:1.105,kind:'desk'}, {a:484.45,b:256,c:485,d:300,z0:0,z1:2.83,kind:'darkwall'}, {a:351,b:268,c:361,d:289,z0:.32,z1:.43,kind:'wood'});
   softRects.push({a:ox-.14,b:oz0,c:ox+.14,d:oz1,z0:.06,z1:oh,kind:'glass'}, {a:ox+.38,b:oz1-2.1,c:ox+.64,d:oz1-1.82,z0:1.02,z1:1.42,kind:'metal'});
   for(const zz of [oz0,oz1-.44])softRects.push({a:ox-.37,b:zz,c:ox+.37,d:zz+.44,z0:0,z1:oh,kind:'metal'});
@@ -341,7 +342,7 @@ function walkable(xx,zz){
  // The former office is private, including map jumps and keyboard/touch movement.
  if(xx<officeDoor.x+3.4)return false;
  if(!rooms.some(([a,b,c,d])=>xx>a&&xx<c&&zz>b&&zz<d))return false;
- if(walls.some(([a,b,c,d])=>xx>=Math.min(a,c)-3.4&&xx<=Math.max(a,c)+3.4&&zz>=Math.min(b,d)-3.4&&zz<=Math.max(b,d)+3.4))return false;
+ if(walls.some(([a,b,c,d])=>!isRemovedOfficeScreen([a,b,c,d])&&xx>=Math.min(a,c)-3.4&&xx<=Math.max(a,c)+3.4&&zz>=Math.min(b,d)-3.4&&zz<=Math.max(b,d)+3.4))return false;
  return !extra.some(([a,b,c,d])=>xx>a-2.6&&xx<c+2.6&&zz>b-2.6&&zz<d+2.6);
 }
 function getZone(){if(z>304)return'入口';if(z>206&&x>347)return'前厅';if(x<117)return'VIP 室';if(x<170)return'西侧展区';if(x<269)return'桌区';if(x>421&&z<171)return'东侧展区';if(x>352&&z<137)return'北侧展区';if(x<350)return'长廊';return'中厅';}
@@ -422,7 +423,7 @@ function pick(px,py){
    // Ray-to-picture line-of-sight test against the plan walls, before the final point.
    let occluded=false;for(let k=.05;k<d-.18;k+=.065){
     const xx=(c.eye[0]+k*ray[0])*scale+270,zz=(c.eye[2]+k*ray[2])*scale+160;
-    if(walls.some(([p,q,r,s])=>xx>=Math.min(p,r)-1.12&&xx<=Math.max(p,r)+1.12&&zz>=Math.min(q,s)-1.12&&zz<=Math.max(q,s)+1.12)){occluded=true;break;}
+    if(walls.some(([p,q,r,s])=>!isRemovedOfficeScreen([p,q,r,s])&&xx>=Math.min(p,r)-1.12&&xx<=Math.max(p,r)+1.12&&zz>=Math.min(q,s)-1.12&&zz<=Math.max(q,s)+1.12)){occluded=true;break;}
    }
    if(!occluded)hits.push({a,d});
   }
