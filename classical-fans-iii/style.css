@@ -92,3 +92,9 @@ aside{color:#272821;--paper:#fbfaf7;--line:#e4ddd4;--muted:#625e59}aside button{
 #posterMark .dates{letter-spacing:0;font-size:clamp(10px,3vw,13px);font-weight:600}
 #posterMark a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important}
 @media(max-height:460px){#posterMark strong{font-size:20px}}
+
+/* The actual designed glyphs from the gallery's official exhibition poster, not a substitute font. */
+#posterMark strong span{background-image:url("./poster-logotype.webp");background-size:400% 100%;background-repeat:no-repeat;background-position:0% 0%;color:transparent;font-size:1em}
+#posterMark strong span:nth-child(2){background-position:33.3333% 0%}
+#posterMark strong span:nth-child(3){background-position:66.6667% 0%}
+#posterMark strong span:nth-child(4){background-position:100% 0%}

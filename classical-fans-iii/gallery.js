@@ -117,6 +117,15 @@ box(351,.32,268,361,.43,289,wood);box(353,0,271,357,.35,285,wood);extra.push([35
 // Entry glazing frame; leave the central opening walkable.
 for(const p of [343,368,409,448,481])box(p,.015,300,p+1.25,2.81,304,[.39,.33,.23]);
 box(342,2.80,300,483,2.94,304,[.39,.33,.23]);
+// Actual bronze-toned glazing, with the central pair of doors left open for walking.
+const entrancePanes=[[369.4,377.3],[400.0,408.5]];
+const entryGlassZ=302.5;
+for(const [a,c] of entrancePanes){
+ quad([X(a),.075,Z(entryGlassZ)],[X(c),.075,Z(entryGlassZ)],[X(c),2.79,Z(entryGlassZ)],[X(a),2.79,Z(entryGlassZ)],[.74,.79,.79],'entry-glass',9);
+ box(a,.045,302.16,c,.075,302.84,[.53,.48,.38]);
+ const m=a<385?c:a;box(m-.25,.045,302.12,m+.25,2.8,302.88,[.54,.49,.39]);
+ extra.push([a,301.9,c,303.1]);
+}
 box(353,2.85,246,482,3.40,250,wallColor,1);
 // White soffits over transitions and free-standing partitions, with the exposed concrete/plenum above.
 for(const [a,b,c,d] of [[349,93,486,97],[351,201,486,205],[167,137,351,143],[270,144,285,150],[416,35,420,95],[117,146,122,205]]){
@@ -137,15 +146,20 @@ const tracks=[[354,23,480,23,0,-1],[177,104,342,104,0,-1],[177,197,342,197,0,1],
 for(const [a,b,c,d,dx,dz] of tracks){let xe=Math.min(a,c),ze=Math.min(b,d),xx=Math.max(a,c),zz=Math.max(b,d);box(xe-.30,3.229,ze-.30,xx+.30,3.27,zz+.30,strip);softOverhead.push([a,3.24,b,c,3.24,d,.035,'#e6e9e7']);let len=Math.hypot(c-a,d-b);for(let t=6;t<len-3;t+=13){let x=a+(c-a)*t/len,z=b+(d-b)*t/len;box(x-.26,3.27,z-.26,x+.26,3.49,z+.26,[.83,.84,.83]);tube(x,3.20,z,x+dx*1.25,3.04,z+dz*1.25,.056,[.938,.942,.934]);softOverhead.push([x,3.20,z,x+dx*1.25,3.04,z+dz*1.25,.10,'#fafbf8']);}}
 // Actual folded grey curtain at the open gallery junction; a discreet stack, not a blocking wall.
 for(let i=0;i<7;i++)box(271+i*.43,0,144.9,271+i*.43+.28,3.10,146.2,[.48+i*.012,.47+i*.012,.454+i*.01]);
-// Table in the actual photographs: thick warm oak slab ends and six matte-black chairs.
-for(const [cx,cz] of [[226,165],[67,164]]){
- box(cx-18,.72,cz-10,cx+18,.79,cz+10,[.67,.51,.32]);extra.push([cx-18,cz-10,cx+18,cz+10]);
- for(const a of [-16,14])box(cx+a,0,cz-9.6,cx+a+2.6,.73,cz+9.6,[.64,.49,.30]);
- for(const shift of [-12,0,12])for(const side of [-1,1]){
-  let xx=cx+shift,zz=cz+side*15;box(xx-3,.42,zz-3,xx+3,.47,zz+3,[.115,.115,.111]);box(xx-3,.45,zz+side*2.7,xx+3,.91,zz+side*3.35,[.115,.115,.112]);
+// Opening photograph DSC00019: a shallower oak dining table with broad slab legs.
+const tables=[{cx:226,cz:171,hx:16.25,hz:6.4,chairZ:10.8},{cx:67,cz:164,hx:18,hz:10,chairZ:15}];
+for(const {cx,cz,hx,hz,chairZ} of tables){
+ box(cx-hx,.70,cz-hz,cx+hx,.76,cz+hz,[.72,.57,.38]);extra.push([cx-hx,cz-hz,cx+hx,cz+hz]);
+ for(const a of [-hx+.85,hx-3.0])box(cx+a,0,cz-hz+.35,cx+a+2.15,.71,cz+hz-.35,[.69,.55,.36]);
+ for(const shift of [-10.5,0,10.5])for(const side of [-1,1]){
+  let xx=cx+shift,zz=cz+side*chairZ;box(xx-3,.42,zz-3,xx+3,.47,zz+3,[.115,.115,.111]);box(xx-3,.45,zz+side*2.7,xx+3,.91,zz+side*3.35,[.115,.115,.112]);
   for(let dx of [-2.7,2.7])for(let dz of [-2.6,2.6])box(xx+dx-.24,0,zz+dz-.24,xx+dx+.24,.43,zz+dz+.24,dark);
  }
 }
+// DSC00217: shallow dark-tiled recess at the north-west end of the long gallery wall.
+box(139.18,.015,94.4,139.33,2.69,119.05,[.20,.21,.21],4);
+box(139.35,.001,94.35,163.8,.018,119.2,[.25,.26,.26],4);
+box(139.1,2.69,94,166.5,3.06,120,[.927,.926,.905],1);
 // Closed office: a slim metal-framed frosted glass door and matching transom.
 const officeDoor={x:118,z0:120.9,z1:147.1,h:3.43,doorH:2.58};
 const ox=officeDoor.x,oz0=officeDoor.z0,oz1=officeDoor.z1,oh=officeDoor.h,dh=officeDoor.doorH;
@@ -178,13 +192,17 @@ const [pa,pb,pc,pd]=plazaFloor[0];
 quad([X(pa),-.003,Z(pb)],[X(pc),-.003,Z(pb)],[X(pc),-.003,Z(pd)],[X(pa),-.003,Z(pd)],[.57,.58,.565],'flat',7);
 // Actual entrance introduction vinyl and exterior framed exhibition poster, photographed at opening.
 panel('entry-title',350.32,242.0,'E',1.87,1.17,.89,'展览前言',88,1,{sign:true,flat:true,depth:.015});
-panel('entry-poster',354,304.2,'S',.88,1.31,.91,'展览海报',353,1,{edge:[.56,.55,.51],noLabel:true,sourceType:'field-calibrated'});
+panel('entry-poster',352.7,304.2,'S',1.56,2.327,.38,'展览海报',353,1,{edge:[.56,.55,.51],noLabel:true,sourceType:'field-calibrated'});
 const vs=`attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aCol;attribute float aLit;uniform vec3 uEye,uRight,uUp,uFwd;uniform vec2 uLens; varying vec2 uv; varying vec3 pos,col;varying float lit;
 void main(){vec3 v=aPos-uEye;float z=dot(v,uFwd);gl_Position=vec4(dot(v,uRight)*uLens.x,dot(v,uUp)*uLens.y,1.00116*z-.11006,z);uv=aUV;pos=aPos;col=aCol;lit=aLit;}`;
 const fs=`precision mediump float;uniform sampler2D uTex;uniform float textured;uniform vec3 uPlazaEye;varying vec2 uv;varying vec3 pos,col;varying float lit;
 float rnd(vec2 p){return fract(sin(dot(mod(p,vec2(71.11,79.97)),vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec3 c=col;
  // Fine diffuse frosting, with very low-contrast furniture visible through the glass.
+ if(lit>8.5){float stripe=exp(-pow((pos.y-2.28-0.045*cos(pos.x*1.7))*4.2,2.0));
+  float bars=(1.0-smoothstep(.014,.037,abs(fract(pos.y*3.7)-.5)))*smoothstep(1.7,2.55,pos.y);
+  float glint=exp(-pow((pos.y-.30-pos.x*.025)*11.0,2.0));
+  gl_FragColor=vec4(vec3(.73,.79,.80)+stripe*.14+glint*.11,.095+.15*stripe+.09*bars+.12*glint);return;}
  if(lit>7.5){float grain=rnd(floor(vec2(pos.y,pos.z)*230.0))-.5;
   gl_FragColor=vec4(col+grain*.022,.86);return;}
  if(lit>6.5){vec2 grid=abs(fract(vec2(pos.x+(270.0-170.0)/13.0,pos.z+(160.0-379.0)/13.0)+.5)-.5);
@@ -213,16 +231,18 @@ function init(){
   softRects.push({a:ox-.14,b:oz0,c:ox+.14,d:oz1,z0:.06,z1:oh,kind:'glass'}, {a:ox+.38,b:oz1-2.1,c:ox+.64,d:oz1-1.82,z0:1.02,z1:1.42,kind:'metal'});
   for(const zz of [oz0,oz1-.44])softRects.push({a:ox-.37,b:zz,c:ox+.37,d:zz+.44,z0:0,z1:oh,kind:'metal'});
   for(const yy of [.025,dh,oh-.034])softRects.push({a:ox-.37,b:oz0,c:ox+.37,d:oz1,z0:yy,z1:yy+.034,kind:'metal'});
-  for(const shift of [-12,0,12])for(const side of [-1,1]){
-   const xx=67+shift,zz=164+side*15;
-   softRects.push({a:xx-3,b:zz-3,c:xx+3,d:zz+3,z0:.42,z1:.47,kind:'chair'},{a:xx-3,b:zz+side*3-.35,c:xx+3,d:zz+side*3+.35,z0:.45,z1:.91,kind:'chair'});
-   for(const dx of [-2.7,2.7])for(const dz of [-2.6,2.6])softRects.push({a:xx+dx-.24,b:zz+dz-.24,c:xx+dx+.24,d:zz+dz+.24,z0:0,z1:.43,kind:'chair'});
+  for(const [a,c] of entrancePanes)softRects.push({a,b:302.35,c,d:302.65,z0:.075,z1:2.79,kind:'entryGlass'});
+  softRects.push({a:139.18,b:94.4,c:139.33,d:119.05,z0:.015,z1:2.69,kind:'darkwall'});
+  for(const {cx,cz,hx,hz,chairZ} of tables){
+   softRects.push({a:cx-hx,b:cz-hz,c:cx+hx,d:cz+hz,z0:.70,z1:.76,kind:'wood'});
+   for(const a of [-hx+.85,hx-3.0])softRects.push({a:cx+a,b:cz-hz+.35,c:cx+a+2.15,d:cz+hz-.35,z0:0,z1:.71,kind:'wood'});
+   for(const shift of [-10.5,0,10.5])for(const side of [-1,1]){
+    const xx=cx+shift,zz=cz+side*chairZ;
+    softRects.push({a:xx-3,b:zz-3,c:xx+3,d:zz+3,z0:.42,z1:.47,kind:'chair'},{a:xx-3,b:zz+side*3-.35,c:xx+3,d:zz+side*3+.35,z0:.45,z1:.91,kind:'chair'});
+    for(const dx of [-2.7,2.7])for(const dz of [-2.6,2.6])softRects.push({a:xx+dx-.24,b:zz+dz-.24,c:xx+dx+.24,d:zz+dz+.24,z0:0,z1:.43,kind:'chair'});
+   }
   }
-  for(const [cx,cz] of [[226,165],[67,164]]){
-   softRects.push({a:cx-18,b:cz-10,c:cx+18,d:cz+10,z0:.72,z1:.8,kind:'wood'});
-   for(const i of [-15,15])for(const j of [-7,7])softRects.push({a:cx+i-.8,b:cz+j-.8,c:cx+i+.8,d:cz+j+.8,z0:0,z1:.73,kind:'wood'});
-  }
-  for(const [k,v] of groups)if(k!=='flat'&&k!=='office-glass'){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
+  for(const [k,v] of groups)if(k!=='flat'&&k!=='office-glass'&&k!=='entry-glass'){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
   groups.clear();ready=true;requestAnimationFrame(step);return;
  }
  prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
@@ -234,7 +254,7 @@ function init(){
  for(const [key,data] of groups){
   let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
   let tex=null;
-  if(key!=='flat'&&key!=='office-glass'){
+  if(key!=='flat'&&key!=='office-glass'&&key!=='entry-glass'){
    tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([223,214,199,255]));
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -250,7 +270,7 @@ function init(){
     let ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,4);
    };img.src='art/'+key+'.webp';
   }
-  draws.push({b,tex,num:data.length/9,glass:key==='office-glass'});
+  draws.push({b,tex,num:data.length/9,glass:key==='office-glass'||key==='entry-glass'});
  }
  draws.sort((a,b)=>Number(a.glass)-Number(b.glass));
  groups.clear();ready=true;requestAnimationFrame(step);
@@ -307,7 +327,7 @@ function software(){
     if(a.count===1&&a.key!=='east-arch-v3'&&!a.noninteractive){ctx2.fillStyle='#b4b6b3';ctx2.fillRect(i,top,1,ht+Math.min(7,ht*.035));ctx2.fillStyle='#848783';ctx2.fillRect(i,top,1,ht+Math.min(3,ht*.015));}
     if(img&&img.complete&&img.naturalWidth)ctx2.drawImage(img,Math.min(img.naturalWidth-1,Math.floor(item.uu*img.naturalWidth)),0,1,img.naturalHeight,i,top,1,ht);
    }else if(item.d<nearest){const o=item.o,y=horizon+(eye-o.z1)*f/dist,ht=(o.z1-o.z0)*f/dist;
-    ctx2.fillStyle=o.kind==='glass'?'rgba(214,218,217,.86)':o.kind==='metal'?'#707574':o.kind==='chair'?'#272929':o.kind==='desk'?'#383b3b':o.kind==='darkwall'?'#3f4241':'#a18363';ctx2.fillRect(i,y,1,ht);
+    ctx2.fillStyle=o.kind==='entryGlass'?'rgba(188,204,205,.15)':o.kind==='glass'?'rgba(214,218,217,.86)':o.kind==='metal'?'#707574':o.kind==='chair'?'#272929':o.kind==='desk'?'#383b3b':o.kind==='darkwall'?'#3f4241':'#a18363';ctx2.fillRect(i,y,1,ht);
    }
   }
  }
