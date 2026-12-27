@@ -29,7 +29,7 @@ const marks=[
  {n:'长廊',x:330,z:172,yaw:-Math.PI/2},
  {n:'西侧展区',x:203,z:153,yaw:-Math.PI/2},
  {n:'桌区',x:246,z:149,yaw:-0.8},
- {n:'VIP 室',x:65,z:136,yaw:0}
+ {n:'办公室门外',x:148,z:134,yaw:-Math.PI/2}
 ];
 const refs=[
  [384,343,0,'入口'],[378,263,0,'前厅'],[364,234,Math.PI/2,'前台侧面'],[398,133,2.52,'中厅回望'],[383,184,0,'中厅'],
@@ -145,6 +145,19 @@ for(const [cx,cz] of [[226,165],[67,164]]){
   for(let dx of [-2.7,2.7])for(let dz of [-2.6,2.6])box(xx+dx-.24,0,zz+dz-.24,xx+dx+.24,.43,zz+dz+.24,dark);
  }
 }
+// Closed office: a slim metal-framed frosted glass door and matching transom.
+const officeDoor={x:118,z0:120.9,z1:147.1,h:3.43,doorH:2.58};
+const ox=officeDoor.x,oz0=officeDoor.z0,oz1=officeDoor.z1,oh=officeDoor.h,dh=officeDoor.doorH;
+const officeMetal=[.43,.45,.45], officeGlass=[.84,.855,.85];
+for(const zz of [oz0,oz1-.44])box(ox-.37,0,zz,ox+.37,oh,zz+.44,officeMetal);
+for(const yy of [.025,dh,oh-.034])box(ox-.37,yy,oz0,ox+.37,yy+.034,oz1,officeMetal);
+for(const [y0,y1] of [[.059,dh],[dh+.034,oh-.034]]){
+ quad([X(ox),y0,Z(oz0+.44)],[X(ox),y0,Z(oz1-.44)],[X(ox),y1,Z(oz1-.44)],[X(ox),y1,Z(oz0+.44)],officeGlass,'office-glass',8);
+}
+// Modest vertical pull handle on the gallery side.
+box(ox+.38,1.02,oz1-2.1,ox+.64,1.42,oz1-1.82,[.38,.40,.40]);
+box(ox+.18,1.02,oz1-2.1,ox+.64,1.07,oz1-1.82,[.38,.40,.40]);
+box(ox+.18,1.37,oz1-2.1,ox+.64,1.42,oz1-1.82,[.38,.40,.40]);
 const wallTitles=['前厅 · 暖粉展墙','东侧 · 暖粉展墙','北侧 · 灰蓝展墙','长廊 · 灰蓝展墙','桌区 · 暖粉展墙'];
 for(const [i,p] of window.PANELS.entries()){
  const base=panel(p.k,p.x,p.z,p.dir,p.w,p.h,p.b,wallTitles[i],p.v,p.parts.length,{flat:true,depth:.010,sourceType:p.k==='p4'?'field':'field-calibrated'});
@@ -158,20 +171,28 @@ for(const a of window.WORKS){
  const title=a.k==='east-arch-v3'?'东区 · 拱形作品':a.k.startsWith('entry-facing')?'前厅隔墙背面 · 作品图像':a.k.startsWith('back-')?'隔墙及侧墙 · 作品图像':'作品图像';
  panel(a.k,a.x,a.z,a.dir,a.w,a.h,a.b,title,a.photo||a.v,1,{edge:a.edge,sourceType:a.source==='opening-photo'?'field-calibrated':undefined});
 }
-// Soft exterior plaza seen from the entrance. This is an atmospheric backdrop, not a measured street reconstruction.
-const plazaFloor=[[170,374,650,505]];
-box(170,-.08,374.0,650,-.003,505,[.57,.58,.565],6);
-for(let zz=379;zz<=504;zz+=13)box(170,-.002,zz,650,.001,zz+.13,[.48,.50,.49]);
-for(let xx=170;xx<=650;xx+=13)box(xx,-.002,375,xx+.11,.001,505,[.49,.51,.50]);
-panel('plaza-haze',410,502,'N',39,11,-.10,'入口外广场氛围',0,1,{sign:true,flat:true,depth:.004});
+// Unobstructed exterior: a single continuous plaza plane, procedural metre grid fading into the horizon.
+const plazaFloor=[[-1400,374,2200,2200]];
+const [pa,pb,pc,pd]=plazaFloor[0];
+quad([X(pa),-.003,Z(pb)],[X(pc),-.003,Z(pb)],[X(pc),-.003,Z(pd)],[X(pa),-.003,Z(pd)],[.57,.58,.565],'flat',7);
 // Actual entrance introduction vinyl and exterior framed exhibition poster, photographed at opening.
 panel('entry-title',350.32,242.0,'E',1.87,1.17,.89,'展览前言',88,1,{sign:true,flat:true,depth:.015});
 panel('entry-poster',354,304.2,'S',.88,1.31,.91,'展览海报',353,1,{edge:[.56,.55,.51],noLabel:true,sourceType:'field-calibrated'});
 const vs=`attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aCol;attribute float aLit;uniform vec3 uEye,uRight,uUp,uFwd;uniform vec2 uLens; varying vec2 uv; varying vec3 pos,col;varying float lit;
 void main(){vec3 v=aPos-uEye;float z=dot(v,uFwd);gl_Position=vec4(dot(v,uRight)*uLens.x,dot(v,uUp)*uLens.y,1.00116*z-.11006,z);uv=aUV;pos=aPos;col=aCol;lit=aLit;}`;
-const fs=`precision mediump float;uniform sampler2D uTex;uniform float textured;varying vec2 uv;varying vec3 pos,col;varying float lit;
+const fs=`precision mediump float;uniform sampler2D uTex;uniform float textured;uniform vec3 uPlazaEye;varying vec2 uv;varying vec3 pos,col;varying float lit;
 float rnd(vec2 p){return fract(sin(dot(mod(p,vec2(71.11,79.97)),vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec3 c=col;if(textured>0.5){vec4 texel=texture2D(uTex,uv);if(texel.a<.45)discard;c=texel.rgb;}else{
+void main(){vec3 c=col;
+ // Fine diffuse frosting, with very low-contrast furniture visible through the glass.
+ if(lit>7.5){float grain=rnd(floor(vec2(pos.y,pos.z)*230.0))-.5;
+  gl_FragColor=vec4(col+grain*.022,.86);return;}
+ if(lit>6.5){vec2 grid=abs(fract(vec2(pos.x+(270.0-170.0)/13.0,pos.z+(160.0-379.0)/13.0)+.5)-.5);
+  float dist=length(pos.xz-uPlazaEye.xz);
+  float seam=1.0-smoothstep(.006,.018+min(.05,dist*.001),min(grid.x,grid.y));
+  float visibility=1.0-smoothstep(15.0,62.0,dist);
+  vec3 stone=col-vec3(.092)*seam*visibility;
+  gl_FragColor=vec4(mix(stone,vec3(.81,.82,.82),smoothstep(19.0,82.0,dist)),1.0);return;}
+ if(textured>0.5){vec4 texel=texture2D(uTex,uv);if(texel.a<.45)discard;c=texel.rgb;}else{
 float n=rnd(floor(pos.xz*106.0+pos.y*87.0))-.5;
 if(lit>.5&&lit<1.5){float up=smoothstep(.04,1.55,pos.y);float light=.925+.045*up;float repeat=cos(pos.x*2.05+pos.z*1.27);float beam=exp(-pow((pos.y-2.03)*1.12,2.0))*(.030+.070*repeat*repeat);c=c*(light+beam)+n*.004;}
 if(lit>1.5&&lit<2.5||lit>4.5&&lit<5.5){float n2=rnd(floor(pos.xz*146.0+13.0));float grit=(n+n2-.5)*.066;float reflection=.023*pow(.5+.5*cos(pos.x*1.38+pos.z*.72),3.0);c=c+grit+reflection;}
@@ -188,23 +209,31 @@ function init(){
   if(!ctx2)throw Error('No canvas renderer');
   softRects=walls.flatMap(([a,b,c,d],j)=>isPlazaEdge([a,b,c,d])?[]:[{a:Math.min(a,c)-1.15,b:Math.min(b,d)-1.15,c:Math.max(a,c)+1.15,d:Math.max(b,d)+1.15,z0:0,z1:j<14?3.88:3.43,kind:'wall'}]);
   softRects.push({a:425.8,b:270.8,c:482.2,d:297.2,z0:0,z1:1.105,kind:'desk'}, {a:484.45,b:256,c:485,d:300,z0:0,z1:2.83,kind:'darkwall'}, {a:351,b:268,c:361,d:289,z0:.32,z1:.43,kind:'wood'});
+  softRects.push({a:ox-.14,b:oz0,c:ox+.14,d:oz1,z0:.06,z1:oh,kind:'glass'}, {a:ox+.38,b:oz1-2.1,c:ox+.64,d:oz1-1.82,z0:1.02,z1:1.42,kind:'metal'});
+  for(const zz of [oz0,oz1-.44])softRects.push({a:ox-.37,b:zz,c:ox+.37,d:zz+.44,z0:0,z1:oh,kind:'metal'});
+  for(const yy of [.025,dh,oh-.034])softRects.push({a:ox-.37,b:oz0,c:ox+.37,d:oz1,z0:yy,z1:yy+.034,kind:'metal'});
+  for(const shift of [-12,0,12])for(const side of [-1,1]){
+   const xx=67+shift,zz=164+side*15;
+   softRects.push({a:xx-3,b:zz-3,c:xx+3,d:zz+3,z0:.42,z1:.47,kind:'chair'},{a:xx-3,b:zz+side*3-.35,c:xx+3,d:zz+side*3+.35,z0:.45,z1:.91,kind:'chair'});
+   for(const dx of [-2.7,2.7])for(const dz of [-2.6,2.6])softRects.push({a:xx+dx-.24,b:zz+dz-.24,c:xx+dx+.24,d:zz+dz+.24,z0:0,z1:.43,kind:'chair'});
+  }
   for(const [cx,cz] of [[226,165],[67,164]]){
    softRects.push({a:cx-18,b:cz-10,c:cx+18,d:cz+10,z0:.72,z1:.8,kind:'wood'});
    for(const i of [-15,15])for(const j of [-7,7])softRects.push({a:cx+i-.8,b:cz+j-.8,c:cx+i+.8,d:cz+j+.8,z0:0,z1:.73,kind:'wood'});
   }
-  for(const [k,v] of groups)if(k!=='flat'){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
+  for(const [k,v] of groups)if(k!=='flat'&&k!=='office-glass'){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
   groups.clear();ready=true;requestAnimationFrame(step);return;
  }
  prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  for(const a of ['aPos','aUV','aCol','aLit'])attrs[a]=gl.getAttribLocation(prog,a);
- for(const u of ['uEye','uRight','uUp','uFwd','uLens','uTex','textured'])unifs[u]=gl.getUniformLocation(prog,u);
+ for(const u of ['uEye','uRight','uUp','uFwd','uLens','uTex','textured','uPlazaEye'])unifs[u]=gl.getUniformLocation(prog,u);
  gl.uniform1i(unifs.uTex,0);gl.enable(gl.DEPTH_TEST);gl.clearColor(.81,.82,.82,1);
  for(const [key,data] of groups){
   let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
   let tex=null;
-  if(key!=='flat'){
+  if(key!=='flat'&&key!=='office-glass'){
    tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([223,214,199,255]));
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -220,8 +249,9 @@ function init(){
     let ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,4);
    };img.src='art/'+key+'.webp';
   }
-  draws.push({b,tex,num:data.length/9});
+  draws.push({b,tex,num:data.length/9,glass:key==='office-glass'});
  }
+ draws.sort((a,b)=>Number(a.glass)-Number(b.glass));
  groups.clear();ready=true;requestAnimationFrame(step);
 }
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -235,9 +265,15 @@ function software(){
  ctx2.fillStyle=a;ctx2.fillRect(0,0,w,h);
  const fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw),half=w*.5, eye=1.58,wallDepth=new Float32Array(w);
  function planePoly(arr,height,color){let ps=arr.map(([xx,zz])=>[(xx-x)*rx+(zz-z)*rz,(xx-x)*fx+(zz-z)*fz]);let clipped=[];for(let i=0;i<ps.length;i++){let a=ps[i],b=ps[(i+1)%ps.length],ia=a[1]>.8,ib=b[1]>.8;if(ia)clipped.push(a);if(ia!==ib){let t=(.8-a[1])/(b[1]-a[1]);clipped.push([a[0]+t*(b[0]-a[0]),.8]);}}if(clipped.length<3)return;ctx2.fillStyle=color;ctx2.beginPath();clipped.forEach(([xx,zz],i)=>{let px=half+xx*f/zz,py=horizon+(eye-height)*scale*f/zz;if(i)ctx2.lineTo(px,py);else ctx2.moveTo(px,py)});ctx2.closePath();ctx2.fill();}
- for(const [a,b,c,d] of plazaFloor)planePoly([[a,b],[c,b],[c,d],[a,d]],0,'#a0a6a1');
- for(let zz=379;zz<=504;zz+=13)planePoly([[170,zz],[650,zz],[650,zz+.16],[170,zz+.16]],0,'#919d97');
- for(let xx=170;xx<=650;xx+=13)planePoly([[xx,375],[xx+.16,375],[xx+.16,505],[xx,505]],0,'#919d97');
+ // Exterior has no painted skyline or visible boundary; fade the receding grid into the horizon.
+ if(z>240){
+  const hg=clamp(horizon/h,.18,.79)*h,pg=ctx2.createLinearGradient(0,hg,0,Math.max(hg+1,h));
+  pg.addColorStop(0,'#e5e6e3');pg.addColorStop(.16,'#bfc5c0');pg.addColorStop(.65,'#a0a6a1');pg.addColorStop(1,'#a0a6a1');
+  for(const [a,b,c,d] of plazaFloor)planePoly([[a,b],[c,b],[c,d],[a,d]],0,pg);
+  for(let zz=379;zz<1150;zz+=13){ctx2.globalAlpha=.7*Math.max(0,1-(zz-z)/790);planePoly([[-850,zz],[1650,zz],[1650,zz+.13],[-850,zz+.13]],0,'#828c87');}
+  for(let xx=-610;xx<=1430;xx+=13){ctx2.globalAlpha=.56*Math.max(0,1-Math.abs(xx-x)/1040);planePoly([[xx,374],[xx+.12,374],[xx+.12,1150],[xx,1150]],0,'#828c87');}
+  ctx2.globalAlpha=1;
+ }
  for(const [a,b,c,d] of floorBands)planePoly([[a,b],[c,b],[c,d],[a,d]],0,'#d0d0c8');
  for(const [a,b,c,d,y] of ceilingDetails)planePoly([[a,b],[c,b],[c,d],[a,d]],y,'#e1e2de');
  for(let i=0;i<w;i++){
@@ -250,7 +286,7 @@ function software(){
    if(o.kind==='wall'&&d<nearest){nearest=d;axis=ex>ez?0:1;wallH=o.z1;}
    else if(o.kind!=='wall')layers.push({d,o});
   }
-  wallDepth[i]=nearest;
+  wallDepth[i]=Math.min(nearest,...layers.filter(item=>item.o.kind==='glass').map(item=>item.d));
   const rel=nearest/scale,top=horizon+(eye-wallH)*f/rel,bottom=horizon+eye*f/rel,p=clamp(Math.round(242-axis*4-rel*.44),215,244);
   const spot=Math.pow(.5+.5*Math.cos((x+nearest*dx)*.19+(z+nearest*dz)*.12),3);
   if(nearest<649){if(!softMoving){const g=ctx2.createLinearGradient(0,top,0,bottom);const gray=q=>'rgb('+q+','+q+','+Math.max(0,q-1)+')';g.addColorStop(0,gray(p-13));g.addColorStop(.36,gray(Math.min(251,p+Math.round(9*spot)+4)));g.addColorStop(.67,gray(p));g.addColorStop(1,gray(p-6));ctx2.fillStyle=g;}else ctx2.fillStyle='rgb('+p+','+p+','+(p-1)+')';ctx2.fillRect(i,top,1,bottom-top);
@@ -270,7 +306,7 @@ function software(){
     if(a.count===1&&a.key!=='east-arch-v3'&&!a.noninteractive){ctx2.fillStyle='#b4b6b3';ctx2.fillRect(i,top,1,ht+Math.min(7,ht*.035));ctx2.fillStyle='#848783';ctx2.fillRect(i,top,1,ht+Math.min(3,ht*.015));}
     if(img&&img.complete&&img.naturalWidth)ctx2.drawImage(img,Math.min(img.naturalWidth-1,Math.floor(item.uu*img.naturalWidth)),0,1,img.naturalHeight,i,top,1,ht);
    }else if(item.d<nearest){const o=item.o,y=horizon+(eye-o.z1)*f/dist,ht=(o.z1-o.z0)*f/dist;
-    ctx2.fillStyle=o.kind==='desk'?'#383b3b':o.kind==='darkwall'?'#3f4241':'#a18363';ctx2.fillRect(i,y,1,ht);
+    ctx2.fillStyle=o.kind==='glass'?'rgba(214,218,217,.86)':o.kind==='metal'?'#707574':o.kind==='chair'?'#272929':o.kind==='desk'?'#383b3b':o.kind==='darkwall'?'#3f4241':'#a18363';ctx2.fillRect(i,y,1,ht);
    }
   }
  }
@@ -289,17 +325,21 @@ function render(){
  const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
  const c=camera(),fov=lensFov(w/h),s=1/Math.tan(fov/2);
- gl.uniform3fv(unifs.uEye,c.eye);gl.uniform3fv(unifs.uFwd,c.forward);gl.uniform3fv(unifs.uUp,c.up);gl.uniform3fv(unifs.uRight,c.right);
+ gl.uniform3fv(unifs.uEye,c.eye);gl.uniform3fv(unifs.uPlazaEye,c.eye);gl.uniform3fv(unifs.uFwd,c.forward);gl.uniform3fv(unifs.uUp,c.up);gl.uniform3fv(unifs.uRight,c.right);
  gl.uniform2f(unifs.uLens,s*h/w,s);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- for(const {b,tex,num} of draws){
+ for(const {b,tex,num,glass} of draws){
+  if(glass){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
   gl.bindBuffer(gl.ARRAY_BUFFER,b);
   for(const [key,sz,off] of [['aPos',3,0],['aUV',2,3],['aCol',3,5],['aLit',1,8]]){
    gl.enableVertexAttribArray(attrs[key]);gl.vertexAttribPointer(attrs[key],sz,gl.FLOAT,false,36,off*4);
   }
   gl.uniform1f(unifs.textured,tex?1:0);if(tex)gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,num);
+  if(glass){gl.depthMask(true);gl.disable(gl.BLEND);}
  }
 }
 function walkable(xx,zz){
+ // The former office is private, including map jumps and keyboard/touch movement.
+ if(xx<officeDoor.x+3.4)return false;
  if(!rooms.some(([a,b,c,d])=>xx>a&&xx<c&&zz>b&&zz<d))return false;
  if(walls.some(([a,b,c,d])=>xx>=Math.min(a,c)-3.4&&xx<=Math.max(a,c)+3.4&&zz>=Math.min(b,d)-3.4&&zz<=Math.max(b,d)+3.4))return false;
  return !extra.some(([a,b,c,d])=>xx>a-2.6&&xx<c+2.6&&zz>b-2.6&&zz<d+2.6);
