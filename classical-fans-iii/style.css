@@ -98,3 +98,5 @@ aside{color:#272821;--paper:#fbfaf7;--line:#e4ddd4;--muted:#625e59}aside button{
 #posterMark strong span:nth-child(2){background-position:33.3333% 0%}
 #posterMark strong span:nth-child(3){background-position:66.6667% 0%}
 #posterMark strong span:nth-child(4){background-position:100% 0%}
+
+#posterMark small{margin-top:3px}#posterMark .artist{margin-top:3px}#posterMark .dates{margin-top:2px}

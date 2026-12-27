@@ -102,9 +102,19 @@ rooms.forEach(([a,b,c,d],j)=>{
 // Light strips visibly cross the grey terrazzo along the freestanding partitions and junctions.
 for(const f of [[345,94,356,205],[413.5,35,422.5,205],[166,143,352,152],[166,198.5,349,205],[265.5,147,276.5,204],[351,199,486,208],[351,297,486,304],[351,136,486,142]])floorBand(...f);
 box(340,-.066,253,484,.001,303,[.37,.375,.377],2);
-box(338,-.066,304,486,.001,374,[.52,.535,.54],6);
+box(338,-.066,304,486,.001,374,[.65,.655,.655],0);
 box(348,.005,252,486,.014,254,[.69,.70,.70]);
 walls.forEach((wall,j)=>{if(!isPlazaEdge(wall)&&!isRemovedOfficeScreen(wall))slabWall(wall,j);});
+// The outside is deliberately unlit; only the interior gallery retains its exhibition lighting.
+const exteriorWall=[.725,.731,.731];
+function exteriorFaceX(xx,a,b,h){quad([X(xx),0,Z(a)],[X(xx),0,Z(b)],[X(xx),h,Z(b)],[X(xx),h,Z(a)],exteriorWall);}
+function exteriorFaceZ(zz,a,b,h){quad([X(a),0,Z(zz)],[X(b),0,Z(zz)],[X(b),h,Z(zz)],[X(a),h,Z(zz)],exteriorWall);}
+exteriorFaceZ(304.18,339.1,369.14,3.43);exteriorFaceZ(304.19,339.1,350.14,3.88);exteriorFaceZ(304.18,407.86,486.95,3.43);
+exteriorFaceX(339.18,304.1,375,3.88);exteriorFaceX(484.82,304.1,375,3.88);
+// Full-height mirror next to the three flower paintings; the two original works hang on its right.
+const mirror={x:272.22,z0:182.0,z1:203.7,h:3.40};
+quad([X(mirror.x),.017,Z(mirror.z1)],[X(mirror.x),.017,Z(mirror.z0)],[X(mirror.x),mirror.h,Z(mirror.z0)],[X(mirror.x),mirror.h,Z(mirror.z1)],[.79,.84,.84],'mirror',10);
+for(const z0 of [mirror.z0,mirror.z1-.13])box(mirror.x-.03,.017,z0,mirror.x+.035,mirror.h,z0+.13,[.57,.62,.62]);
 // VIEW 1–4 and plan: the dark reception sits in the front-right recess, not in front of the still-life wall.
 // Low counter with a thin top; the tall dark finish lies flush against the perimeter, never a freestanding obstruction.
 const reception={a:427,b:272,c:481,d:296};
@@ -189,15 +199,17 @@ for(const a of window.WORKS){
 // Unobstructed exterior: a single continuous plaza plane, procedural metre grid fading into the horizon.
 const plazaFloor=[[-1400,374,2200,2200]];
 const [pa,pb,pc,pd]=plazaFloor[0];
-quad([X(pa),-.003,Z(pb)],[X(pc),-.003,Z(pb)],[X(pc),-.003,Z(pd)],[X(pa),-.003,Z(pd)],[.57,.58,.565],'flat',7);
+quad([X(pa),-.003,Z(pb)],[X(pc),-.003,Z(pb)],[X(pc),-.003,Z(pd)],[X(pa),-.003,Z(pd)],[.72,.73,.73],'flat',0);
 // Actual entrance introduction vinyl and exterior framed exhibition poster, photographed at opening.
 panel('entry-title',350.32,242.0,'E',1.87,1.17,.89,'展览前言',88,1,{sign:true,flat:true,depth:.015});
 panel('entry-poster',352.7,304.2,'S',1.56,2.327,.38,'展览海报',353,1,{edge:[.56,.55,.51],noLabel:true,sourceType:'field-calibrated'});
 const vs=`attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aCol;attribute float aLit;uniform vec3 uEye,uRight,uUp,uFwd;uniform vec2 uLens; varying vec2 uv; varying vec3 pos,col;varying float lit;
 void main(){vec3 v=aPos-uEye;float z=dot(v,uFwd);gl_Position=vec4(dot(v,uRight)*uLens.x,dot(v,uUp)*uLens.y,1.00116*z-.11006,z);uv=aUV;pos=aPos;col=aCol;lit=aLit;}`;
-const fs=`precision mediump float;uniform sampler2D uTex;uniform float textured;uniform vec3 uPlazaEye;varying vec2 uv;varying vec3 pos,col;varying float lit;
+const fs=`precision mediump float;uniform sampler2D uTex,uMirror;uniform float textured,uReflection,uMirrorX,uMirrorReady;uniform vec2 uViewport;uniform vec3 uPlazaEye;varying vec2 uv;varying vec3 pos,col;varying float lit;
 float rnd(vec2 p){return fract(sin(dot(mod(p,vec2(71.11,79.97)),vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec3 c=col;
+ if(uReflection>.5&&pos.x<=uMirrorX+.008)discard;
+ if(lit>9.5){vec3 reflected=texture2D(uMirror,gl_FragCoord.xy/uViewport).rgb;gl_FragColor=vec4(mix(vec3(.73,.79,.79),reflected,uMirrorReady*.92),1.0);return;}
  // Fine diffuse frosting, with very low-contrast furniture visible through the glass.
  if(lit>8.5){float stripe=exp(-pow((pos.y-2.28-0.045*cos(pos.x*1.7))*4.2,2.0));
   float bars=(1.0-smoothstep(.014,.037,abs(fract(pos.y*3.7)-.5)))*smoothstep(1.7,2.55,pos.y);
@@ -205,12 +217,6 @@ void main(){vec3 c=col;
   gl_FragColor=vec4(vec3(.73,.79,.80)+stripe*.14+glint*.11,.095+.15*stripe+.09*bars+.12*glint);return;}
  if(lit>7.5){float grain=rnd(floor(vec2(pos.y,pos.z)*230.0))-.5;
   gl_FragColor=vec4(col+grain*.022,.86);return;}
- if(lit>6.5){vec2 grid=abs(fract(vec2(pos.x+(270.0-170.0)/13.0,pos.z+(160.0-379.0)/13.0)+.5)-.5);
-  float dist=length(pos.xz-uPlazaEye.xz);
-  float seam=1.0-smoothstep(.006,.018+min(.05,dist*.001),min(grid.x,grid.y));
-  float visibility=1.0-smoothstep(15.0,62.0,dist);
-  vec3 stone=col-vec3(.092)*seam*visibility;
-  gl_FragColor=vec4(mix(stone,vec3(.81,.82,.82),smoothstep(19.0,82.0,dist)),1.0);return;}
  if(textured>0.5){vec4 texel=texture2D(uTex,uv);if(texel.a<.45)discard;c=texel.rgb;}else{
 float n=rnd(floor(pos.xz*106.0+pos.y*87.0))-.5;
 if(lit>.5&&lit<1.5){float up=smoothstep(.04,1.55,pos.y);float light=.925+.045*up;float repeat=cos(pos.x*2.05+pos.z*1.27);float beam=exp(-pow((pos.y-2.03)*1.12,2.0))*(.030+.070*repeat*repeat);c=c*(light+beam)+n*.004;}
@@ -221,7 +227,7 @@ if(lit>5.5){float seam=min(abs(fract(pos.x*.75)-.5),abs(fract(pos.z*.75)-.5));c=
 
 }gl_FragColor=vec4(c,1.0);}`;
 function shader(type,src){let o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o;}
-let prog,attrs={},unifs={},draws=[];
+let prog,attrs={},unifs={},draws=[],textureEpoch=0;
 function init(){
  if(!gl){
   ctx2=canvas.getContext('2d',{alpha:false});
@@ -242,25 +248,25 @@ function init(){
     for(const dx of [-2.7,2.7])for(const dz of [-2.6,2.6])softRects.push({a:xx+dx-.24,b:zz+dz-.24,c:xx+dx+.24,d:zz+dz+.24,z0:0,z1:.43,kind:'chair'});
    }
   }
-  for(const [k,v] of groups)if(k!=='flat'&&k!=='office-glass'&&k!=='entry-glass'){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
+  for(const [k,v] of groups)if(k!=='flat'&&k!=='office-glass'&&k!=='entry-glass'&&k!=='mirror'){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
   groups.clear();ready=true;requestAnimationFrame(step);return;
  }
  prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  for(const a of ['aPos','aUV','aCol','aLit'])attrs[a]=gl.getAttribLocation(prog,a);
- for(const u of ['uEye','uRight','uUp','uFwd','uLens','uTex','textured','uPlazaEye'])unifs[u]=gl.getUniformLocation(prog,u);
- gl.uniform1i(unifs.uTex,0);gl.enable(gl.DEPTH_TEST);gl.clearColor(.81,.82,.82,1);
+ for(const u of ['uEye','uRight','uUp','uFwd','uLens','uTex','textured','uPlazaEye','uMirror','uReflection','uMirrorX','uMirrorReady','uViewport'])unifs[u]=gl.getUniformLocation(prog,u);
+ gl.uniform1i(unifs.uTex,0);gl.uniform1i(unifs.uMirror,1);gl.uniform1f(unifs.uMirrorX,X(mirror.x));gl.enable(gl.DEPTH_TEST);gl.clearColor(.72,.73,.73,1);
  for(const [key,data] of groups){
   let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
   let tex=null;
-  if(key!=='flat'&&key!=='office-glass'&&key!=='entry-glass'){
+  if(key!=='flat'&&key!=='office-glass'&&key!=='entry-glass'&&key!=='mirror'){
    tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([223,214,199,255]));
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
    const img=new Image();
-   img.onload=()=>{
+   img.onload=()=>{textureEpoch++;
     const k=2**Math.ceil(Math.log2(img.width)),h=2**Math.ceil(Math.log2(img.height));
     const a=document.createElement('canvas');a.width=k;a.height=h;a.getContext('2d').drawImage(img,0,0,k,h);
     gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -270,7 +276,7 @@ function init(){
     let ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,4);
    };img.src='art/'+key+'.webp';
   }
-  draws.push({b,tex,num:data.length/9,glass:key==='office-glass'||key==='entry-glass'});
+  draws.push({b,tex,num:data.length/9,glass:key==='office-glass'||key==='entry-glass',mirror:key==='mirror'});
  }
  draws.sort((a,b)=>Number(a.glass)-Number(b.glass));
  groups.clear();ready=true;requestAnimationFrame(step);
@@ -282,19 +288,12 @@ function software(){
  const h=Math.round(w*canvas.clientHeight/canvas.clientWidth);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const cf=lensFov(w/h), f=h/2/Math.tan(cf/2), horizon=h/2+Math.tan(pitch)*f;
- const a=ctx2.createLinearGradient(0,0,0,h);a.addColorStop(0,'#bfc1bf');a.addColorStop(clamp(horizon/h,.18,.79),'#e5e6e3');a.addColorStop(1,'#a0a2a3');
+ const a=ctx2.createLinearGradient(0,0,0,h);a.addColorStop(0,z>304?'#b8baba':'#bfc1bf');a.addColorStop(clamp(horizon/h,.18,.79),z>304?'#b8baba':'#e5e6e3');a.addColorStop(1,z>304?'#b8baba':'#a0a2a3');
  ctx2.fillStyle=a;ctx2.fillRect(0,0,w,h);
  const fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw),half=w*.5, eye=1.58,wallDepth=new Float32Array(w);
  function planePoly(arr,height,color){let ps=arr.map(([xx,zz])=>[(xx-x)*rx+(zz-z)*rz,(xx-x)*fx+(zz-z)*fz]);let clipped=[];for(let i=0;i<ps.length;i++){let a=ps[i],b=ps[(i+1)%ps.length],ia=a[1]>.8,ib=b[1]>.8;if(ia)clipped.push(a);if(ia!==ib){let t=(.8-a[1])/(b[1]-a[1]);clipped.push([a[0]+t*(b[0]-a[0]),.8]);}}if(clipped.length<3)return;ctx2.fillStyle=color;ctx2.beginPath();clipped.forEach(([xx,zz],i)=>{let px=half+xx*f/zz,py=horizon+(eye-height)*scale*f/zz;if(i)ctx2.lineTo(px,py);else ctx2.moveTo(px,py)});ctx2.closePath();ctx2.fill();}
- // Exterior has no painted skyline or visible boundary; fade the receding grid into the horizon.
- if(z>240){
-  const hg=clamp(horizon/h,.18,.79)*h,pg=ctx2.createLinearGradient(0,hg,0,Math.max(hg+1,h));
-  pg.addColorStop(0,'#e5e6e3');pg.addColorStop(.16,'#bfc5c0');pg.addColorStop(.65,'#a0a6a1');pg.addColorStop(1,'#a0a6a1');
-  for(const [a,b,c,d] of plazaFloor)planePoly([[a,b],[c,b],[c,d],[a,d]],0,pg);
-  for(let zz=379;zz<1150;zz+=13){ctx2.globalAlpha=.7*Math.max(0,1-(zz-z)/790);planePoly([[-850,zz],[1650,zz],[1650,zz+.13],[-850,zz+.13]],0,'#828c87');}
-  for(let xx=-610;xx<=1430;xx+=13){ctx2.globalAlpha=.56*Math.max(0,1-Math.abs(xx-x)/1040);planePoly([[xx,374],[xx+.12,374],[xx+.12,1150],[xx,1150]],0,'#828c87');}
-  ctx2.globalAlpha=1;
- }
+ // A seamless neutral grey field beyond the facade, with no paving/grid pattern.
+ if(z>240){for(const [a,b,c,d] of plazaFloor)planePoly([[a,b],[c,b],[c,d],[a,d]],0,'#b8baba');}
  for(const [a,b,c,d] of floorBands)planePoly([[a,b],[c,b],[c,d],[a,d]],0,'#d0d0c8');
  for(const [a,b,c,d,y] of ceilingDetails)planePoly([[a,b],[c,b],[c,d],[a,d]],y,'#e1e2de');
  for(let i=0;i<w;i++){
@@ -308,9 +307,9 @@ function software(){
    else if(o.kind!=='wall')layers.push({d,o});
   }
   wallDepth[i]=Math.min(nearest,...layers.filter(item=>item.o.kind==='glass').map(item=>item.d));
-  const rel=nearest/scale,top=horizon+(eye-wallH)*f/rel,bottom=horizon+eye*f/rel,p=clamp(Math.round(242-axis*4-rel*.44),215,244);
+  const extFace=z>304&&z+nearest*dz>=303.65,rel=nearest/scale,top=horizon+(eye-wallH)*f/rel,bottom=horizon+eye*f/rel,p=extFace?181:clamp(Math.round(242-axis*4-rel*.44),215,244);
   const spot=Math.pow(.5+.5*Math.cos((x+nearest*dx)*.19+(z+nearest*dz)*.12),3);
-  if(nearest<649){if(!softMoving){const g=ctx2.createLinearGradient(0,top,0,bottom);const gray=q=>'rgb('+q+','+q+','+Math.max(0,q-1)+')';g.addColorStop(0,gray(p-13));g.addColorStop(.36,gray(Math.min(251,p+Math.round(9*spot)+4)));g.addColorStop(.67,gray(p));g.addColorStop(1,gray(p-6));ctx2.fillStyle=g;}else ctx2.fillStyle='rgb('+p+','+p+','+(p-1)+')';ctx2.fillRect(i,top,1,bottom-top);
+  if(nearest<649){if(!softMoving&&!extFace){const g=ctx2.createLinearGradient(0,top,0,bottom);const gray=q=>'rgb('+q+','+q+','+Math.max(0,q-1)+')';g.addColorStop(0,gray(p-13));g.addColorStop(.36,gray(Math.min(251,p+Math.round(9*spot)+4)));g.addColorStop(.67,gray(p));g.addColorStop(1,gray(p-6));ctx2.fillStyle=g;}else ctx2.fillStyle='rgb('+p+','+p+','+(p-1)+')';ctx2.fillRect(i,top,1,bottom-top);
   ctx2.fillStyle='#404342';ctx2.fillRect(i,bottom-Math.max(.35,f*.014/rel),1,Math.max(.35,f*.014/rel));}
   for(const a of artItems){
    if(a.hitOnly)continue;
@@ -319,6 +318,28 @@ function software(){
    if(zz<.45||zz>nearest+1.35)continue;
    const uu=((x+zz*dx-(a.point[0]*scale+270))*a.right[0]+(z+zz*dz-(a.point[1]*scale+160))*a.right[1])/scale/a.w+.5;
    if(uu>=0&&uu<1)layers.push({d:zz,a,uu});
+  }
+  // Software fallback: trace the reflected ray for the mirror, including mirrored original artworks.
+  const md=(mirror.x-x)/dx,mz=z+md*dz;
+  if(x>mirror.x&&dx<-.001&&md>.5&&md<nearest+.8&&mz>=mirror.z0&&mz<=mirror.z1){
+   const mt=horizon+(eye-mirror.h)*scale*f/md,mb=horizon+(eye-.017)*scale*f/md;
+   ctx2.save();ctx2.beginPath();ctx2.rect(i,mt,1,mb-mt);ctx2.clip();
+   ctx2.fillStyle='#c8d2d2';ctx2.fillRect(i,mt,1,mb-mt);
+   const vx=2*mirror.x-x,rdx=-dx;let rn=650,rh=3.43;
+   for(const o of softRects){if(o.kind!=='wall'||o.c<=mirror.x+.1)continue;
+    const tx1=(o.a-vx)/rdx,tx2=(o.c-vx)/rdx,tz1=(o.b-z)/(Math.abs(dz)<1e-8?1e-8:dz),tz2=(o.d-z)/(Math.abs(dz)<1e-8?1e-8:dz);
+    const d=Math.max(Math.min(tx1,tx2),Math.min(tz1,tz2));if(d>md+.1&&d<rn&&d<=Math.min(Math.max(tx1,tx2),Math.max(tz1,tz2))){rn=d;rh=o.z1;}
+   }
+   const rt=horizon+(eye-rh)*scale*f/rn,rb=horizon+eye*scale*f/rn;
+   ctx2.fillStyle='#bec8c8';ctx2.fillRect(i,mt,1,Math.max(0,rt-mt));ctx2.fillStyle='#e0e5e3';ctx2.fillRect(i,rt,1,rb-rt);ctx2.fillStyle='#a4b0b0';ctx2.fillRect(i,rb,1,Math.max(0,mb-rb));
+   for(const a of artItems){if(a.hitOnly||a.point[0]*scale+270<mirror.x)continue;
+    const dd=rdx*a.n[0]+dz*a.n[1];if(dd>-.001)continue;
+    const rr=((a.point[0]*scale+270-vx)*a.n[0]+(a.point[1]*scale+160-z)*a.n[1]+(a.depth||.012)*scale)/dd;
+    if(rr<md+.1||rr>rn+1.35)continue;
+    const uu=((vx+rr*rdx-(a.point[0]*scale+270))*a.right[0]+(z+rr*dz-(a.point[1]*scale+160))*a.right[1])/scale/a.w+.5;
+    const img=softImages[a.key];if(uu>=0&&uu<1&&img?.complete&&img.naturalWidth){const y=horizon+(eye-a.y-a.H)*scale*f/rr;ctx2.drawImage(img,Math.min(img.naturalWidth-1,Math.floor(uu*img.naturalWidth)),0,1,img.naturalHeight,i,y,1,a.H*scale*f/rr);}
+   }
+   ctx2.fillStyle='rgba(163,192,193,.12)';ctx2.fillRect(i,mt,1,mb-mt);ctx2.restore();
   }
   layers.sort((v,b)=>b.d-v.d);
   for(const item of layers){
@@ -340,23 +361,49 @@ function software(){
   }
  }
 }
-function render(){
- if(ctx2){software();return;}
- const dpr=Math.min(devicePixelRatio||1,1.8);
- const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
- const c=camera(),fov=lensFov(w/h),s=1/Math.tan(fov/2);
- gl.uniform3fv(unifs.uEye,c.eye);gl.uniform3fv(unifs.uPlazaEye,c.eye);gl.uniform3fv(unifs.uFwd,c.forward);gl.uniform3fv(unifs.uUp,c.up);gl.uniform3fv(unifs.uRight,c.right);
- gl.uniform2f(unifs.uLens,s*h/w,s);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- for(const {b,tex,num,glass} of draws){
+let mirrorTarget=null;
+function ensureMirrorTarget(w,h){
+ const tw=Math.max(64,Math.round(w*.55)),th=Math.max(64,Math.round(h*.55));
+ if(mirrorTarget?.w===tw&&mirrorTarget.h===th)return mirrorTarget;
+ if(mirrorTarget){gl.deleteFramebuffer(mirrorTarget.f);gl.deleteRenderbuffer(mirrorTarget.d);gl.deleteTexture(mirrorTarget.t);}
+ const f=gl.createFramebuffer(),t=gl.createTexture(),d=gl.createRenderbuffer();
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,tw,th,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+ gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,tw,th);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
+ const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
+ mirrorTarget={f,t,d,w:tw,h:th,ok};return mirrorTarget;
+}
+function setCamera(c,s,w,h){gl.uniform3fv(unifs.uEye,c.eye);gl.uniform3fv(unifs.uPlazaEye,c.eye);gl.uniform3fv(unifs.uFwd,c.forward);gl.uniform3fv(unifs.uUp,c.up);gl.uniform3fv(unifs.uRight,c.right);gl.uniform2f(unifs.uLens,s*h/w,s);}
+function drawScene(reflection=false){
+ for(const {b,tex,num,glass,mirror:isMirror} of draws){
+  if(reflection&&(isMirror||glass))continue;
   if(glass){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
   gl.bindBuffer(gl.ARRAY_BUFFER,b);
-  for(const [key,sz,off] of [['aPos',3,0],['aUV',2,3],['aCol',3,5],['aLit',1,8]]){
-   gl.enableVertexAttribArray(attrs[key]);gl.vertexAttribPointer(attrs[key],sz,gl.FLOAT,false,36,off*4);
-  }
+  for(const [key,sz,off] of [['aPos',3,0],['aUV',2,3],['aCol',3,5],['aLit',1,8]]){gl.enableVertexAttribArray(attrs[key]);gl.vertexAttribPointer(attrs[key],sz,gl.FLOAT,false,36,off*4);}
   gl.uniform1f(unifs.textured,tex?1:0);if(tex)gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,num);
   if(glass){gl.depthMask(true);gl.disable(gl.BLEND);}
  }
+}
+function render(){
+ if(ctx2){software();return;}
+ const dpr=Math.min(devicePixelRatio||1,1.8),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ const c=camera(),fov=lensFov(w/h),s=1/Math.tan(fov/2),mx=X(mirror.x);
+ // Reflected camera uses the same projection; only draw a second pass when the mirror can be seen.
+ const points=[mirror.z0,mirror.z1,(mirror.z0+mirror.z1)/2].map(zz=>[mx-c.eye[0],0,Z(zz)-c.eye[2]]);
+ const visible=x>mirror.x&&x<mirror.x+115&&z>mirror.z0-65&&z<mirror.z1+15&&points.some(v=>{let d=v[0]*c.forward[0]+v[2]*c.forward[2],r=v[0]*c.right[0]+v[2]*c.right[2];return d>0&&Math.abs(r)<d*(w/h/s+.5);});
+ let target=null;if(visible){target=ensureMirrorTarget(w,h);const sig=[x,z,yaw,pitch,textureEpoch].join('|');if(target.ok&&target.signature!==sig){target.signature=sig;
+   const flip=v=>[-v[0],v[1],v[2]],rc={eye:[2*mx-c.eye[0],c.eye[1],c.eye[2]],forward:flip(c.forward),right:flip(c.right),up:flip(c.up)};
+   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,draws.find(d=>d.tex)?.tex);gl.activeTexture(gl.TEXTURE0);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,target.f);gl.viewport(0,0,target.w,target.h);gl.uniform1f(unifs.uReflection,1);gl.uniform1f(unifs.uMirrorReady,0);setCamera(rc,s,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);drawScene(true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ }}
+ gl.viewport(0,0,w,h);gl.uniform1f(unifs.uReflection,0);gl.uniform1f(unifs.uMirrorReady,target?.ok?1:0);gl.uniform2f(unifs.uViewport,w,h);
+ // Bind a complete non-framebuffer texture even when not rendering reflection.
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,target?.ok?target.t:(mirrorTarget?.ok?mirrorTarget.t:draws.find(d=>d.tex)?.tex));gl.activeTexture(gl.TEXTURE0);
+ setCamera(c,s,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);drawScene();
 }
 function walkable(xx,zz){
  // The former office is private, including map jumps and keyboard/touch movement.
@@ -529,7 +576,7 @@ const fieldScenes=[
  {name:'入口海报',id:353,when:()=>z>310&&z<333&&x>345&&x<439}
 ].map(o=>o.id?{...o,url:'scene-photo/'+String(o.id).padStart(3,'0')+'.jpg',thumb:'scene-photo/'+String(o.id).padStart(3,'0')+'-thumb.jpg'}:o);
 let fieldVisible=false,fieldDismissed=false,photoUntil=0,fieldActive=null,fieldLast=null;
-function setFieldBaseline(){const b=$('#posterMark').getBoundingClientRect();fieldCard.style.setProperty('--field-baseline',Math.round(b.bottom)+'px');}
+function setFieldBaseline(){const b=$('#posterMark').getBoundingClientRect(),actions=$('#headActions').getBoundingClientRect(),height=fieldCard.getBoundingClientRect().height;fieldCard.style.setProperty('--field-baseline',Math.round(Math.max(b.bottom,actions.bottom+8+height))+'px');}
 window.addEventListener('resize',setFieldBaseline);setFieldBaseline();document.fonts?.ready?.then(setFieldBaseline);
 function syncField(t){const cur=fieldScenes.find(v=>v.when())||null;if(cur!==fieldLast){fieldLast=cur;fieldDismissed=false;}if(!cur&&t>=photoUntil)fieldDismissed=false;const show=!!cur&&!fieldDismissed&&!viewerOpen();if(cur&&cur!==fieldActive){fieldActive=cur;fieldCard.querySelector('img').src=cur.thumb;fieldCard.setAttribute('aria-label','查看'+cur.name);}if(show===fieldVisible)return;fieldVisible=show;fieldCard.toggleAttribute('data-active',show);fieldCard.setAttribute('aria-hidden',String(!show));fieldCard.tabIndex=show?0:-1;if(!show&&document.activeElement===fieldCard)fieldCard.blur();}
 fieldCard.onclick=()=>{if(!fieldVisible||fieldViewer.open||!fieldActive)return;clearInput();fieldImage.src=fieldActive.url;fieldImage.alt='上海古典粉Ⅲ '+fieldActive.name;fieldViewer.showModal();};
