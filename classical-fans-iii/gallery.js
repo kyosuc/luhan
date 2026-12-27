@@ -4,11 +4,11 @@ let ctx2=null, softImages={}, softRects=[];
 const scale=13, X=x=>(x-270)/scale,Z=z=>(z-160)/scale;
 const rooms=[
  [14,120,168,204],[139,70,168,120],[167,94,352,204],
- [351,15,486,206],[348,203,486,304],[230,303,595,530]
+ [351,15,486,206],[348,203,486,304],[338,300,486,375]
 ];
 const walls=[
  [14,120,14,205],[14,120,138,120],[138,70,138,120],[138,70,163,70],[163,70,163,94],[163,94,351,94],
- [351,15,351,94],[351,15,485,15],[486,15,486,309],[338,375,486,375],[338,303,338,309],
+ [351,15,351,94],[351,15,485,15],[486,15,486,375],[338,375,486,375],[338,303,338,375],
  [338,303,349,303],[349,205,349,303],[14,205,349,205],
  [118,147,118,204],[167,100,167,139],[168,149,168,205],[118,149,168,149],
  [271,147,271,204],[351,139,351,167],[418,139,418,167],
@@ -94,7 +94,6 @@ function panel(key,cx,cz,faceDir,w,H,bottom,caption,src,count=1,opts={}){
 // Plan remains the measured base layout. Opening photographs verify the existing main passages;
 // height changes are visual estimates, not newly measured construction dimensions.
 rooms.forEach(([a,b,c,d],j)=>{
- if(j===5)return; // Open-air sunken plaza: no enclosing ceiling or rectangular floor platform.
  box(a,-.08,b,c,0,d,floor,2);
  const low=j===1||j===5, top=low?3.43:3.88;
  box(a,top,b,c,top+.08,d,low?[.90,.906,.90]:ceiling,3);
@@ -103,7 +102,7 @@ rooms.forEach(([a,b,c,d],j)=>{
 // Light strips visibly cross the grey terrazzo along the freestanding partitions and junctions.
 for(const f of [[345,94,356,205],[413.5,35,422.5,205],[166,143,352,152],[166,198.5,349,205],[265.5,147,276.5,204],[351,199,486,208],[351,297,486,304],[351,136,486,142]])floorBand(...f);
 box(340,-.066,253,484,.001,303,[.37,.375,.377],2);
-
+box(338,-.066,304,486,.001,375,[.65,.655,.655],0);
 box(348,.005,252,486,.014,254,[.69,.70,.70]);
 walls.forEach((wall,j)=>{if(!isPlazaEdge(wall)&&!isRemovedOfficeScreen(wall))slabWall(wall,j);});
 // The outside is deliberately unlit; only the interior gallery retains its exhibition lighting.
@@ -111,7 +110,7 @@ const exteriorWall=[.725,.731,.731];
 function exteriorFaceX(xx,a,b,h){quad([X(xx),0,Z(a)],[X(xx),0,Z(b)],[X(xx),h,Z(b)],[X(xx),h,Z(a)],exteriorWall);}
 function exteriorFaceZ(zz,a,b,h){quad([X(a),0,Z(zz)],[X(b),0,Z(zz)],[X(b),h,Z(zz)],[X(a),h,Z(zz)],exteriorWall);}
 exteriorFaceZ(304.18,339.1,369.14,3.43);exteriorFaceZ(304.19,339.1,350.14,3.88);exteriorFaceZ(304.18,407.86,486.95,3.43);
-exteriorFaceX(339.18,304.1,309,3.88);exteriorFaceX(484.82,304.1,309,3.88);
+exteriorFaceX(339.18,304.1,375,3.88);exteriorFaceX(484.82,304.1,375,3.88);
 // Full-height mirror next to the three flower paintings; the two original works hang on its right.
 const mirror={x:272.22,z0:182.0,z1:203.7,h:3.40};
 quad([X(mirror.x),.017,Z(mirror.z1)],[X(mirror.x),.017,Z(mirror.z0)],[X(mirror.x),mirror.h,Z(mirror.z0)],[X(mirror.x),mirror.h,Z(mirror.z1)],[.79,.84,.84],'mirror',10);
@@ -198,10 +197,11 @@ for(const a of window.WORKS){
  const title=a.k==='east-arch-v3'?'东区 · 拱形作品':a.k.startsWith('entry-facing')?'前厅隔墙背面 · 作品图像':a.k.startsWith('back-')?'隔墙及侧墙 · 作品图像':'作品图像';
  panel(a.k,a.x,a.z,a.dir,a.w,a.h,a.b,title,a.photo||a.v,1,{edge:a.edge,sourceType:a.source==='opening-photo'?'field-calibrated':undefined});
 }
-// Open-air plaza, fading into an uninterrupted neutral gray mist: no grid, enclosing walls or ceiling.
-const plazaFloor=[[-2200,303.5,3000,3500]];
+// Rear opening only: the original side walls, canopy and walking boundary stay intact.
+// Beyond the visual opening the unwalkable gray plaza fades into the sky.
+const plazaFloor=[[-1400,375,2200,2200]];
 const [pa,pb,pc,pd]=plazaFloor[0];
-quad([X(pa),-.003,Z(pb)],[X(pc),-.003,Z(pb)],[X(pc),-.003,Z(pd)],[X(pa),-.003,Z(pd)],[.59,.605,.605],'flat',7);
+quad([X(pa),-.003,Z(pb)],[X(pc),-.003,Z(pb)],[X(pc),-.003,Z(pd)],[X(pa),-.003,Z(pd)],[.66,.665,.665],'flat',7);
 // Actual entrance introduction vinyl and exterior framed exhibition poster, photographed at opening.
 panel('entry-title',350.32,242.0,'E',1.87,1.17,.89,'展览前言',88,1,{sign:true,flat:true,depth:.015});
 panel('entry-poster',352.7,304.2,'S',1.56,2.327,.38,'展览海报',353,1,{edge:[.56,.55,.51],noLabel:true,sourceType:'field-calibrated'});
@@ -228,7 +228,7 @@ void main(){vec3 c=col;
  if(lit>7.5){float grain=rnd(floor(vec2(pos.y,pos.z)*230.0))-.5;
   gl_FragColor=vec4(col+grain*.022,.86);return;}
  if(lit>6.5){float d=length(pos.xz-uPlazaEye.xz);
-  vec3 haze=mix(col,vec3(.72,.73,.73),smoothstep(2.0,53.0,d));
+  vec3 haze=mix(col,vec3(.72,.73,.73),smoothstep(3.5,38.0,d));
   gl_FragColor=vec4(haze,1.0);return;}
  if(textured>0.5){vec4 texel=texture2D(uTex,uv);if(texel.a<.45)discard;c=texel.rgb;}else{
 float n=rnd(floor(pos.xz*106.0+pos.y*87.0))-.5;
@@ -305,12 +305,12 @@ function software(){
  const h=Math.round(w*canvas.clientHeight/canvas.clientWidth);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  const cf=lensFov(w/h), f=h/2/Math.tan(cf/2), horizon=h/2+Math.tan(pitch)*f;
- const a=ctx2.createLinearGradient(0,0,0,h);a.addColorStop(0,z>304?'#a9adad':'#bfc1bf');a.addColorStop(clamp(horizon/h,.18,.79),z>304?'#b8baba':'#e5e6e3');a.addColorStop(1,z>304?'#979b9b':'#a0a2a3');
+ const a=ctx2.createLinearGradient(0,0,0,h);a.addColorStop(0,z>304?'#b8baba':'#bfc1bf');a.addColorStop(clamp(horizon/h,.18,.79),z>304?'#b8baba':'#e5e6e3');a.addColorStop(1,z>304?'#b8baba':'#a0a2a3');
  ctx2.fillStyle=a;ctx2.fillRect(0,0,w,h);
  const fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw),half=w*.5, eye=1.58,wallDepth=new Float32Array(w);
  function planePoly(arr,height,color){let ps=arr.map(([xx,zz])=>[(xx-x)*rx+(zz-z)*rz,(xx-x)*fx+(zz-z)*fz]);let clipped=[];for(let i=0;i<ps.length;i++){let a=ps[i],b=ps[(i+1)%ps.length],ia=a[1]>.8,ib=b[1]>.8;if(ia)clipped.push(a);if(ia!==ib){let t=(.8-a[1])/(b[1]-a[1]);clipped.push([a[0]+t*(b[0]-a[0]),.8]);}}if(clipped.length<3)return;ctx2.fillStyle=color;ctx2.beginPath();clipped.forEach(([xx,zz],i)=>{let px=half+xx*f/zz,py=horizon+(eye-height)*scale*f/zz;if(i)ctx2.lineTo(px,py);else ctx2.moveTo(px,py)});ctx2.closePath();ctx2.fill();}
  // A seamless neutral grey field beyond the facade, with no paving/grid pattern.
- if(z>240){const hy=clamp(horizon,0,h-1),pg=ctx2.createLinearGradient(0,hy,0,h);pg.addColorStop(0,'#b8baba');pg.addColorStop(.24,'#a1a5a5');pg.addColorStop(1,'#979b9b');for(const [a,b,c,d] of plazaFloor)planePoly([[a,b],[c,b],[c,d],[a,d]],0,pg);}
+ if(z>240){const hy=clamp(horizon,0,h-1),pg=ctx2.createLinearGradient(0,hy,0,h);pg.addColorStop(0,'#b8baba');pg.addColorStop(.30,'#a9abab');pg.addColorStop(1,'#a6a7a7');for(const [a,b,c,d] of plazaFloor)planePoly([[a,b],[c,b],[c,d],[a,d]],0,pg);}
  for(const [a,b,c,d] of floorBands)planePoly([[a,b],[c,b],[c,d],[a,d]],0,'#d0d0c8');
  for(const [a,b,c,d,y] of ceilingDetails)planePoly([[a,b],[c,b],[c,d],[a,d]],y,'#e1e2de');
  for(let i=0;i<w;i++){
@@ -437,7 +437,7 @@ function walkable(xx,zz){
  // The former office is private, including map jumps and keyboard/touch movement.
  if(xx<officeDoor.x+3.4)return false;
  if(!rooms.some(([a,b,c,d])=>xx>a&&xx<c&&zz>b&&zz<d))return false;
- if(walls.some(([a,b,c,d])=>!isPlazaEdge([a,b,c,d])&&!isRemovedOfficeScreen([a,b,c,d])&&xx>=Math.min(a,c)-3.4&&xx<=Math.max(a,c)+3.4&&zz>=Math.min(b,d)-3.4&&zz<=Math.max(b,d)+3.4))return false;
+ if(walls.some(([a,b,c,d])=>!isRemovedOfficeScreen([a,b,c,d])&&xx>=Math.min(a,c)-3.4&&xx<=Math.max(a,c)+3.4&&zz>=Math.min(b,d)-3.4&&zz<=Math.max(b,d)+3.4))return false;
  return !extra.some(([a,b,c,d])=>xx>a-2.6&&xx<c+2.6&&zz>b-2.6&&zz<d+2.6);
 }
 function getZone(){if(z>304)return'入口';if(z>206&&x>347)return'前厅';if(x<117)return'VIP 室';if(x<170)return'西侧展区';if(x<269)return'桌区';if(x>421&&z<171)return'东侧展区';if(x>352&&z<137)return'北侧展区';if(x<350)return'长廊';return'中厅';}
@@ -518,7 +518,7 @@ function pick(px,py){
    // Ray-to-picture line-of-sight test against the plan walls, before the final point.
    let occluded=false;for(let k=.05;k<d-.18;k+=.065){
     const xx=(c.eye[0]+k*ray[0])*scale+270,zz=(c.eye[2]+k*ray[2])*scale+160;
-    if(walls.some(([p,q,r,s])=>!isPlazaEdge([p,q,r,s])&&!isRemovedOfficeScreen([p,q,r,s])&&xx>=Math.min(p,r)-1.12&&xx<=Math.max(p,r)+1.12&&zz>=Math.min(q,s)-1.12&&zz<=Math.max(q,s)+1.12)){occluded=true;break;}
+    if(walls.some(([p,q,r,s])=>!isRemovedOfficeScreen([p,q,r,s])&&xx>=Math.min(p,r)-1.12&&xx<=Math.max(p,r)+1.12&&zz>=Math.min(q,s)-1.12&&zz<=Math.max(q,s)+1.12)){occluded=true;break;}
    }
    if(!occluded)hits.push({a,d});
   }
