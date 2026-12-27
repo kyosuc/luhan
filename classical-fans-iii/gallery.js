@@ -38,7 +38,7 @@ const refs=[
  [437,156,-Math.PI/2,'横向长廊'],[435,185,-Math.PI/2,'中厅西望'],[307,188,.84,'灰蓝展墙'],[305,114,Math.PI,'花束展墙'],
  [295,116,Math.PI/2,'长廊东望'],[216,170,.8,'桌区东望'],[223,130,-2.38,'桌区西望']
 ];
-let x=marks[0].x,z=marks[0].z,yaw=0,pitch=0,lookYaw=0,lookPitch=0,started=true;
+let x=marks[0].x,z=marks[0].z,yaw=0,pitch=0,lookYaw=0,lookPitch=0,started=false;
 let artItems=[], groups=new Map(), ready=false, drag=null, joy={x:0,z:0},keys=new Set(),focus=null;
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 const MAX_PITCH=1.14; // same free-view range as Beijing official
@@ -204,7 +204,107 @@ if(lit>5.5){float seam=min(abs(fract(pos.x*.75)-.5),abs(fract(pos.z*.75)-.5));c=
 }gl_FragColor=vec4(c,1.0);}`;
 function shader(type,src){let o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o;}
 let prog,attrs={},unifs={},draws=[];
-function init(){
+// All visible artwork first appears from one compact atlas. Originals are requested only nearby.
+// A high-resolution response never replaces a preview until its image and texture are complete.
+const artworkLoads=new Map(), decodedQueue=[];
+let loadCount=0,textureRevision=0,fullBytes=0,lastLoadScan=-1000;
+const MAX_NEAR_REQUESTS=3, NEAR_METRES=6.0, FULL_CACHE_BYTES=128*1024*1024;
+function previewCrop(atlas,key){
+ const r=window.GALLERY_PREVIEW?.regions[key];if(!r)throw Error('Missing artwork preview: '+key);
+ const [sx,sy,w,h]=r,c=document.createElement('canvas');c.width=w;c.height=h;
+ c.getContext('2d').drawImage(atlas,sx,sy,w,h,0,0,w,h);return c;
+}
+function uploadTexture(source){
+ const sw=source.naturalWidth||source.width,sh=source.naturalHeight||source.height;
+ const max=gl.getParameter(gl.MAX_TEXTURE_SIZE),w=Math.min(max,2**Math.ceil(Math.log2(sw))),h=Math.min(max,2**Math.ceil(Math.log2(sh)));
+ const p=document.createElement('canvas');p.width=w;p.height=h;p.getContext('2d').drawImage(source,0,0,w,h);
+ const tex=gl.createTexture();if(!tex)throw Error('Unable to allocate artwork texture');
+ gl.bindTexture(gl.TEXTURE_2D,tex);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,p);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+ const error=gl.getError();
+ if(error!==gl.NO_ERROR){gl.deleteTexture(tex);throw Error('Artwork texture upload failed: '+error);}
+ return {tex,bytes:w*h*4*4/3};
+}
+function registerArtwork(key,atlas,draw=null){
+ const preview=previewCrop(atlas,key),item=artItems.find(a=>a.key===key&&!a.hitOnly);
+ if(!item)throw Error('Missing artwork placement: '+key);
+ const rec={key,item,preview,draw,state:'preview',retryAt:0,bytes:0,lastUsed:0};
+ if(draw){const {tex}=uploadTexture(preview);draw.tex=draw.previewTex=tex;}
+ else softImages[key]=preview;
+ artworkLoads.set(key,rec);
+}
+function artworkDistance(rec,requireFront=false){
+ const a=rec.item,dx=X(x)-a.point[0],dz=Z(z)-a.point[1],normal=dx*a.n[0]+dz*a.n[1];
+ if(requireFront&&normal<-.15)return Infinity;
+ const lateral=Math.max(0,Math.abs(dx*a.right[0]+dz*a.right[1])-a.w/2);
+ return Math.hypot(normal,lateral);
+}
+function reportArtworkState(){
+ canvas.dataset.previewCount=String(artworkLoads.size);
+ canvas.dataset.fullCount=String([...artworkLoads.values()].filter(a=>a.state==='full').length);
+ canvas.dataset.loadingCount=String(loadCount);
+ canvas.dataset.renderer=gl?'webgl':'canvas';
+}
+function releaseOriginal(rec){
+ if(rec.state!=='full')return;
+ if(rec.draw){gl.deleteTexture(rec.draw.fullTex);rec.draw.fullTex=null;rec.draw.tex=rec.draw.previewTex;}
+ else softImages[rec.key]=rec.preview;
+ fullBytes=Math.max(0,fullBytes-rec.bytes);rec.bytes=0;rec.state='preview';rec.retryAt=performance.now()+1600;textureRevision++;
+}
+function makeRoom(bytes,keep){
+ if(fullBytes+bytes<=FULL_CACHE_BYTES)return;
+ const candidates=[...artworkLoads.values()].filter(r=>r!==keep&&r.state==='full').sort((a,b)=>artworkDistance(b,true)-artworkDistance(a,true)||a.lastUsed-b.lastUsed);
+ for(const rec of candidates){
+  if(fullBytes+bytes<=FULL_CACHE_BYTES)break;
+  if(artworkDistance(rec,true)>Math.max(3.0,artworkDistance(keep,true)+1.0))releaseOriginal(rec);
+ }
+}
+function requestOriginal(rec){
+ rec.state='loading';loadCount++;
+ const img=new Image();img.decoding='async';img.fetchPriority='low';
+ img.onload=()=>{rec.state='decoded';decodedQueue.push({rec,img});};
+ img.onerror=()=>{loadCount--;rec.state='preview';rec.retryAt=performance.now()+5000;reportArtworkState();};
+ img.src='art/'+rec.key+'.webp';
+}
+function advanceArtworkLoads(t){
+ // Spread expensive texture uploads across frames instead of starting every original at once.
+ if(decodedQueue.length){
+  const {rec,img}=decodedQueue.shift();
+  loadCount=Math.max(0,loadCount-1);
+  try{
+   if(artworkDistance(rec,true)>NEAR_METRES+3){rec.state='preview';rec.retryAt=t+1000;}
+   else{
+    if(rec.draw){
+     const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),2**Math.ceil(Math.log2(img.naturalWidth)));
+     const h=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),2**Math.ceil(Math.log2(img.naturalHeight)));
+     const estimate=w*h*4*4/3;makeRoom(estimate,rec);
+     if(fullBytes+estimate>FULL_CACHE_BYTES)throw Error('Keeping preview within image memory budget');
+     const made=uploadTexture(img);rec.draw.fullTex=made.tex;rec.draw.tex=made.tex;rec.bytes=made.bytes;
+    }else{
+     const bytes=img.naturalWidth*img.naturalHeight*4;makeRoom(bytes,rec);if(fullBytes+bytes>FULL_CACHE_BYTES)throw Error('Keeping preview within image memory budget');softImages[rec.key]=img;rec.bytes=bytes;
+    }
+    fullBytes+=rec.bytes;rec.state='full';rec.lastUsed=t;textureRevision++;
+   }
+  }catch(e){console.warn('Artwork kept its preview:',rec.key,e);rec.state='preview';rec.retryAt=t+8000;}
+  reportArtworkState();
+ }
+ if(t-lastLoadScan<240)return;
+ lastLoadScan=t;
+ const candidates=[];
+ for(const rec of artworkLoads.values()){
+  const d=artworkDistance(rec,true);if(rec.state==='full'&&d<NEAR_METRES)rec.lastUsed=t;
+  if(rec.state==='preview'&&t>=rec.retryAt&&d<=NEAR_METRES)candidates.push({rec,d});
+ }
+ candidates.sort((a,b)=>a.d-b.d);
+ for(const {rec} of candidates){if(loadCount>=MAX_NEAR_REQUESTS)break;requestOriginal(rec);}
+ reportArtworkState();
+}
+function init(atlas){
  if(!gl){
   ctx2=canvas.getContext('2d',{alpha:false});
   if(!ctx2)throw Error('No canvas renderer');
@@ -222,8 +322,8 @@ function init(){
    softRects.push({a:cx-18,b:cz-10,c:cx+18,d:cz+10,z0:.72,z1:.8,kind:'wood'});
    for(const i of [-15,15])for(const j of [-7,7])softRects.push({a:cx+i-.8,b:cz+j-.8,c:cx+i+.8,d:cz+j+.8,z0:0,z1:.73,kind:'wood'});
   }
-  for(const [k,v] of groups)if(k!=='flat'&&k!=='office-glass'){let a=new Image();a.src='art/'+k+'.webp';softImages[k]=a;}
-  groups.clear();ready=true;requestAnimationFrame(step);return;
+  for(const [k] of groups)if(k!=='flat'&&k!=='office-glass')registerArtwork(k,atlas);
+  groups.clear();ready=true;reportArtworkState();requestAnimationFrame(step);return;
  }
  prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
@@ -233,27 +333,12 @@ function init(){
  gl.uniform1i(unifs.uTex,0);gl.enable(gl.DEPTH_TEST);gl.clearColor(.81,.82,.82,1);
  for(const [key,data] of groups){
   let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
-  let tex=null;
-  if(key!=='flat'&&key!=='office-glass'){
-   tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([223,214,199,255]));
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-   const img=new Image();
-   img.onload=()=>{
-    const k=2**Math.ceil(Math.log2(img.width)),h=2**Math.ceil(Math.log2(img.height));
-    const a=document.createElement('canvas');a.width=k;a.height=h;a.getContext('2d').drawImage(img,0,0,k,h);
-    gl.bindTexture(gl.TEXTURE_2D,tex);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,a);
-    gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    let ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,4);
-   };img.src='art/'+key+'.webp';
-  }
-  draws.push({b,tex,num:data.length/9,glass:key==='office-glass'});
+  const draw={b,tex:null,previewTex:null,fullTex:null,num:data.length/9,glass:key==='office-glass'};
+  if(key!=='flat'&&key!=='office-glass')registerArtwork(key,atlas,draw);
+  draws.push(draw);
  }
  draws.sort((a,b)=>Number(a.glass)-Number(b.glass));
- groups.clear();ready=true;requestAnimationFrame(step);
+ groups.clear();ready=true;reportArtworkState();requestAnimationFrame(step);
 }
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function camera(){const a=Math.cos(pitch);const forward=[Math.sin(yaw)*a,Math.sin(pitch),-Math.cos(yaw)*a],right=[Math.cos(yaw),0,Math.sin(yaw)];return{eye:[X(x),1.58,Z(z)],forward,right,up:cross(right,forward)};}
@@ -305,7 +390,7 @@ function software(){
    let dist=item.d/scale;
    if(item.a){const a=item.a,img=softImages[a.key],top=horizon+(eye-a.y-a.H)*f/dist,ht=a.H*f/dist;
     if(a.count===1&&a.key!=='east-arch-v3'&&!a.noninteractive){ctx2.fillStyle='#b4b6b3';ctx2.fillRect(i,top,1,ht+Math.min(7,ht*.035));ctx2.fillStyle='#848783';ctx2.fillRect(i,top,1,ht+Math.min(3,ht*.015));}
-    if(img&&img.complete&&img.naturalWidth)ctx2.drawImage(img,Math.min(img.naturalWidth-1,Math.floor(item.uu*img.naturalWidth)),0,1,img.naturalHeight,i,top,1,ht);
+    if(img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(iw&&ih)ctx2.drawImage(img,Math.min(iw-1,Math.floor(item.uu*iw)),0,1,ih,i,top,1,ht);}
    }else if(item.d<nearest){const o=item.o,y=horizon+(eye-o.z1)*f/dist,ht=(o.z1-o.z0)*f/dist;
     ctx2.fillStyle=o.kind==='glass'?'rgba(214,218,217,.86)':o.kind==='metal'?'#707574':o.kind==='chair'?'#272929':o.kind==='desk'?'#383b3b':o.kind==='darkwall'?'#3f4241':'#a18363';ctx2.fillRect(i,y,1,ht);
    }
@@ -365,11 +450,11 @@ function step(t){
   const dx=v*(f*Math.sin(yaw)+k*Math.cos(yaw)),dz=v*(-f*Math.cos(yaw)+k*Math.sin(yaw));
   if(walkable(x+dx,z))x+=dx;if(walkable(x,z+dz))z+=dz;
  }
- syncField(t);window.galleryPosition={x,z,yaw,pitch,levelView};
+ advanceArtworkLoads(t);syncField(t);window.galleryPosition={x,z,yaw,pitch,levelView};
  if(!ctx2){render();}else{
   if(joy.x||joy.z||keys.size||drag?.active)softQuietAt=t+230;
   softMoving=t<softQuietAt;
-  const sig=[x,z,yaw,pitch,canvas.clientWidth,canvas.clientHeight,softMoving,Object.values(softImages).filter(i=>i.complete).length].join('|');
+  const sig=[x,z,yaw,pitch,canvas.clientWidth,canvas.clientHeight,softMoving,textureRevision].join('|');
   if(sig!==softSignature&&t-(window.softLast||0)>28){render();softSignature=sig;window.softLast=t;}
  }
  drawMap();requestAnimationFrame(step);
@@ -514,4 +599,21 @@ window.addEventListener('resize',setFieldBaseline);setFieldBaseline();document.f
 function syncField(t){const cur=fieldScenes.find(v=>v.when())||null;if(cur!==fieldLast){fieldLast=cur;fieldDismissed=false;}if(!cur&&t>=photoUntil)fieldDismissed=false;const show=!!cur&&!fieldDismissed&&!viewerOpen();if(cur&&cur!==fieldActive){fieldActive=cur;fieldCard.querySelector('img').src=cur.thumb;fieldCard.setAttribute('aria-label','查看'+cur.name);}if(show===fieldVisible)return;fieldVisible=show;fieldCard.toggleAttribute('data-active',show);fieldCard.setAttribute('aria-hidden',String(!show));fieldCard.tabIndex=show?0:-1;if(!show&&document.activeElement===fieldCard)fieldCard.blur();}
 fieldCard.onclick=()=>{if(!fieldVisible||fieldViewer.open||!fieldActive)return;clearInput();fieldImage.src=fieldActive.url;fieldImage.alt='上海古典粉Ⅲ '+fieldActive.name;fieldViewer.showModal();};
 $('#fieldClose').onclick=()=>fieldViewer.close();fieldViewer.onclick=e=>{if(e.target===fieldViewer)fieldViewer.close();};fieldViewer.onclose=()=>{clearInput();fieldImage.removeAttribute('src');fieldDismissed=true;photoUntil=performance.now()+4000;fieldCard.blur();};
-enter();try{init();$('#note').textContent='';}catch(e){console.error(e);$('#note').textContent='3D 暂时无法启动';openPanel('refs');}
+// Do not reveal white artwork placeholders while the network is loading.
+function loadAtlas(){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();img.decoding='async';img.fetchPriority='high';
+  img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Preview atlas did not load'));
+  if(!window.GALLERY_PREVIEW?.url){reject(Error('Missing artwork preview atlas'));return;}
+  img.src=window.GALLERY_PREVIEW.url;
+ });
+}
+async function bootGallery(){
+ const note=$('#note');note.textContent='正在准备展厅作品…';note.style.pointerEvents='none';note.onclick=null;
+ try{
+  const atlas=await loadAtlas();init(atlas);enter();note.textContent='';
+ }catch(e){
+  console.error(e);note.textContent='作品预览暂未载入，点此重试';note.style.pointerEvents='auto';note.onclick=()=>location.reload();
+ }
+}
+bootGallery();
