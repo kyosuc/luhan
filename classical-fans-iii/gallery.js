@@ -622,7 +622,36 @@ for(const y of [.734,1.104,1.477,1.85,2.22,2.593]){
 box(21.31,0,138,26.37,.738,185,[.945,.94,.924],1);
 for(const zz of [120.91,146.83])box(115.84,0,zz,119.49,2.79,zz+.32,[.261,.242,.226],25);
 
-const ownSideColors=[[[0.176,0.106,0.09],[0.412,0.447,0.482],[0.004,0.004,0.008],[0.027,0.02,0.024]],[[0.718,0.616,0.447],[0.686,0.533,0.361],[0.243,0.137,0.067],[0.294,0.137,0.035]],[[0.059,0.063,0.086],[0.635,0.576,0.525],[0.541,0.533,0.392],[0.631,0.553,0.561]],[[0.161,0.075,0.078],[0.773,0.604,0.506],[0.204,0.063,0.067],[0.498,0.294,0.333]],[[0.427,0.322,0.212],[0.235,0.208,0.192],[0.224,0.176,0.161],[0.122,0.114,0.11]],[[0.471,0.255,0.008],[0.18,0.125,0.078],[0.051,0.039,0.02],[0.082,0.055,0.016]],[[0.145,0.212,0.314],[0.09,0.255,0.404],[0.471,0.404,0.353],[0.09,0.157,0.275]],[[0.196,0.369,0.529],[0.239,0.365,0.565],[0.671,0.678,0.686],[0.627,0.749,0.878]]];
+// Exclude photographed returns, wall and cast shadows BEFORE resampling.
+// Native image margins [left, top, right, bottom] in pixels and the
+// separately observed left return (sRGB) in the oblique installation view.
+const paintingFaces = {
+ 'p4-1': {inset:[16,8,18,5],  edge:[63,66,71]},
+ 'p4-2': {inset:[8,7,14,13],  edge:[106,88,71]},
+ 'p4-3': {inset:[8,9,18,15],  edge:[178,161,135]},
+ 'p4-4': {inset:[4,10,13,9],  edge:[180,157,130]},
+ 'p4-5': {inset:[9,5,4,8],    edge:[206,200,195]},
+ 'p4-6': {inset:[8,4,13,8],   edge:[208,206,200]},
+ 'p4-7': {inset:[20,3,7,8],   edge:[166,140,117]},
+ 'p4-8': {inset:[18,10,9,6],  edge:[204,205,208]}
+};
+function artSourceRect(key,img){
+ const w=img.naturalWidth,h=img.naturalHeight,face=paintingFaces[key];
+ if(!face)return [0,0,w,h];
+ const [l,t,r,b]=face.inset;
+ return [l,t,w-l-r,h-t-b];
+}
+// Keep the same board material around all four edges. panel() applies
+// directional shading, with extra occlusion underneath the board.
+function boardColors(key){
+ const base=paintingFaces[key].edge.map(v=>v/255);
+ return [base.map(v=>v*.60),base,base,base.map(v=>v*1.08)];
+}
+function drawArtColumn(img,key,u,i,y,height){
+ const [sx,sy,w,h]=img.faceRect??=artSourceRect(key,img);
+ ctx2.drawImage(img,sx+Math.min(w-1,Math.floor(u*w)),sy,1,h,i,y,1,height);
+}
+
 const wallTitles=['前厅 · 暖粉展墙','东侧 · 暖粉展墙','北侧 · 灰蓝展墙','长廊 · 灰蓝展墙','桌区 · 暖粉展墙'];
 for(const [i,p] of window.PANELS.entries()){
  const base=panel(p.k==='p4'?'p4-wall':p.k,p.x,p.z,p.dir,p.w,p.h,p.b,wallTitles[i],p.v,p.parts.length,{flat:true,depth:.010,sourceType:p.k==='p4'?'field':'field-calibrated'});
@@ -630,7 +659,7 @@ for(const [i,p] of window.PANELS.entries()){
   const dx=(a.u-.5)*p.w,tx=p.x+base.right[0]*dx*scale,tz=p.z+base.right[1]*dx*scale,caption=wallTitles[i]+' · 作品 '+(j+1);
   if(p.k==='p4'){
    const depth=(j===4||j===5)?.062:(a.h>.65?.052:.043);
-   panel(a.k,tx,tz,p.dir,a.w,a.h,a.b,caption,p.v,1,{depth,back:.013,shadowPlane:.012,shadow:[.075,.12,.18],shadowSoft:[.23,.32,.43],sideColors:ownSideColors[j],sourceType:'field'});
+   panel(a.k,tx,tz,p.dir,a.w,a.h,a.b,caption,p.v,1,{depth,back:.013,shadowPlane:.012,shadow:[.075,.12,.18],shadowSoft:[.23,.32,.43],sideColors:boardColors(a.k),sourceType:'field'});
   }
   else panel(a.k,tx,tz,p.dir,a.w,a.h,a.b,caption,a.photo,1,{depth:.052,edge:a.edge,shadow:p.paintColor?.map(v=>v/255*.68),noLabel:true,sourceType:'field-calibrated'});
  }
@@ -684,7 +713,7 @@ function init(){
   for(const yy of [.025,dh,oh-.034])softRects.push({a:ox-.37,b:oz0,c:ox+.37,d:oz1,z0:yy,z1:yy+.034,kind:'metal'});
   for(const [a,c] of entrancePanes)softRects.push({a,b:entryDoor.z-.18,c,d:entryDoor.z+.18,z0:.065,z1:3.1,kind:'entryGlass'});
   const ownArt=artItems.filter(a=>/^p4-[1-8]$/.test(a.key));
-  for(const a of ownArt){const cx=a.point[0]*scale+270,cz=a.point[1]*scale+160,c=ownSideColors[Number(a.key.slice(3))-1][2];
+  for(const a of ownArt){const cx=a.point[0]*scale+270,cz=a.point[1]*scale+160,c=boardColors(a.key)[2];
    softRects.push({a:cx-a.w*scale/2,b:cz-.009*scale,c:cx+a.w*scale/2,d:cz+(a.depth-.0005)*scale,z0:a.y,z1:a.y+a.H,kind:'artBoard',color:'rgb('+c.map(v=>Math.round(v*245)).join(',')+')'});
   }
 
@@ -727,7 +756,7 @@ function init(){
     const own=key.startsWith('p4-'),cap=own?2048:1024;
     const power=v=>2**Math.round(Math.log2(v)+(own?.12:0));
     const k=Math.min(cap,power(img.width)),h=Math.min(cap,power(img.height));
-    const a=document.createElement('canvas');a.width=k;a.height=h;const ctx=a.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,k,h);
+    const a=document.createElement('canvas');a.width=k;a.height=h;const ctx=a.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,...artSourceRect(key,img),0,0,k,h);
     gl.bindTexture(gl.TEXTURE_2D,tex);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,a);
     a.width=a.height=1;
@@ -849,7 +878,7 @@ function software(){
     const rr=((a.point[0]*scale+270-vx)*a.n[0]+(a.point[1]*scale+160-z)*a.n[1]+(a.depth||.012)*scale)/dd;
     if(rr<md+.1||rr>rn+1.35)continue;
     const uu=((vx+rr*rdx-(a.point[0]*scale+270))*a.right[0]+(z+rr*dz-(a.point[1]*scale+160))*a.right[1])/scale/a.w+.5;
-    const img=softImages[a.key];if(uu>=0&&uu<1&&img?.complete&&img.naturalWidth){const y=horizon+(eye-a.y-a.H)*scale*f/rr;ctx2.drawImage(img,Math.min(img.naturalWidth-1,Math.floor(uu*img.naturalWidth)),0,1,img.naturalHeight,i,y,1,a.H*scale*f/rr);}
+    const img=softImages[a.key];if(uu>=0&&uu<1&&img?.complete&&img.naturalWidth){const y=horizon+(eye-a.y-a.H)*scale*f/rr;drawArtColumn(img,a.key,uu,i,y,a.H*scale*f/rr);}
    }
    ctx2.fillStyle='rgba(163,192,193,.12)';ctx2.fillRect(i,mt,1,mb-mt);ctx2.restore();
   }
@@ -858,7 +887,7 @@ function software(){
    let dist=item.d/scale;
    if(item.a){const a=item.a,img=softImages[a.key],top=horizon+(eye-a.y-a.H)*f/dist,ht=a.H*f/dist;
     if(a.count===1&&a.key!=='east-arch-v3'&&!a.noninteractive){ctx2.fillStyle=a.key.startsWith('p4-')?'#243749':'#b4b6b3';ctx2.fillRect(i,top,1,ht+Math.min(7,ht*.035));ctx2.fillStyle=a.key.startsWith('p4-')?'#172633':'#848783';ctx2.fillRect(i,top,1,ht+Math.min(3,ht*.015));}
-    if(img&&img.complete&&img.naturalWidth)ctx2.drawImage(img,Math.min(img.naturalWidth-1,Math.floor(item.uu*img.naturalWidth)),0,1,img.naturalHeight,i,top,1,ht);
+    if(img&&img.complete&&img.naturalWidth)drawArtColumn(img,a.key,item.uu,i,top,ht);
    }else if(item.d<nearest){const o=item.o,y=horizon+(eye-o.z1)*f/dist,ht=(o.z1-o.z0)*f/dist;
     if(o.kind==='swingDoor'){
      const frame='#493d32',edge=.52/entryDoor.w;
