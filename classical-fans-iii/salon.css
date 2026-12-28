@@ -1,0 +1,66 @@
+#visitWhisper{position:fixed;pointer-events:none;z-index:6;opacity:0;color:#fffbf6;font:13px/1.5 "Songti SC",serif;letter-spacing:.09em;text-shadow:0 1px 5px #090a10,0 1px 10px #090a10;transition:opacity .55s}
+#visitWhisper.visible{opacity:1}
+#visitWhisper:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#dfabc0;vertical-align:middle;margin-right:8px}
+dialog.folio{--rule:#3b302630;--sub:#706960;--ink:#302d28;--paper:#f4f1e9;position:fixed;inset:0;width:min(410px,92vw);height:fit-content;max-height:88dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:17px clamp(19px,6vw,32px) 15px;background:var(--paper);color:var(--ink);box-shadow:0 20px 70px #100c0a55;font:14px/1.65 "Songti SC","Noto Serif CJK SC",Georgia,serif;letter-spacing:.037em;touch-action:pan-y}
+dialog.folio[open]{display:block}
+dialog.folio::backdrop{background:#16131070;backdrop-filter:blur(4px)}
+dialog#chronicle{--rule:#ede6dc3b;--sub:#c0bab4;--ink:#f6f0e5;--paper:#262625}
+.folio *{touch-action:pan-y}
+.folio .mast,.folio .sig,.folio .credit,.folio .ruled,.folio .forecast,.folio .byline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.folio .mast{padding-bottom:8px;border-bottom:1px solid var(--rule);letter-spacing:.13em;font-size:11px}
+.folio button{position:static;color:inherit;cursor:pointer;background:none;height:auto;min-width:40px;padding:0;border:0;border-radius:0;font:inherit;letter-spacing:.08em;margin:0}
+.folio .mast button{margin-right:-12px;font:22px Georgia}
+.folio h2{font:normal 26px/1.6 "Songti SC",serif;letter-spacing:.14em;margin:19px 0 11px}
+.folio i{font:italic 17px Georgia;letter-spacing:.01em;color:var(--sub)}
+.folio textarea,.folio input[type=text]{user-select:text;-webkit-user-select:text;display:block;padding:9px 0;outline:0;background:transparent;color:inherit;resize:none;width:100%;font:16px/1.6 "Songti SC",serif;border:0;border-bottom:1px solid var(--rule);border-radius:0}
+.folio textarea:focus,.folio input[type=text]:focus{border-color:#9c6d7d}
+.folio label{display:flex;gap:8px;align-items:center;font-size:13px;min-height:44px;cursor:pointer}
+.folio input[type=checkbox]{accent-color:#966579;width:15px;height:15px;margin:0}
+.folio .sig{margin:12px 0 8px}
+.folio .sig button{background:var(--ink);padding:0 24px;color:var(--paper)}
+.folio .sig button:disabled{opacity:.55}
+.folio small,.folio a,.folio .byline,#bookStatus,#older{font-size:12px;line-height:1.6;color:var(--sub);letter-spacing:.025em}
+.folio a{text-underline-offset:4px}
+.folio .crosslink{display:block;width:100%;border-top:1px solid var(--rule);margin-top:13px;padding-top:8px;text-align:left;font-size:13px}
+#leaves article{padding:18px 0 4px;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+#leaves article p{margin:0 0 9px;font-size:16px}
+#leaves article button{text-decoration:underline;text-underline-offset:3px}
+#bookStatus{margin:12px 0;color:#864057}
+#almanac{margin-top:22px;color:#e3b5c5;letter-spacing:.15em}
+#localTime{font:normal clamp(48px,14vw,61px)/1.28 Georgia,serif;font-variant-numeric:tabular-nums}
+#weatherNow{margin:6px 0 18px;font-size:16px}
+.folio .forecast{font-size:13px;color:var(--sub);padding:5px 0}
+.folio .ruled{border-top:1px solid var(--rule);margin:18px 0 5px;padding-top:17px}
+.folio .ruled div{flex:1}
+.folio strong{display:block;font:normal 29px/1.5 Georgia,serif}
+.folio .credit{margin-top:8px}
+@media(prefers-reduced-motion:reduce){#visitWhisper{transition:none}}
+dialog.folio[open]{justify-items:stretch;align-items:stretch}
+.folio .mast span{letter-spacing:.085em}
+.folio .ruled div+div{text-align:right}
+.folio button:focus:not(:focus-visible){outline:none}
+.studyExit{position:fixed;left:50%;transform:translateX(-50%);top:max(18px,env(safe-area-inset-top));padding:10px 16px;z-index:5;text-decoration:none;background:#24242ad9;color:#fff4ed;font:13px/1.5 "Songti SC",serif;letter-spacing:.09em;border-radius:2px;white-space:nowrap;touch-action:manipulation}
+@media (max-width:740px){.studyExit{top:auto;bottom:max(15px,env(safe-area-inset-bottom))}}
+/* The sheet opens at writing size. */
+dialog#registry{width:min(418px,92vw);max-height:92dvh;background:#f8f6f0;--paper:#f8f6f0;--sub:#6b665f;padding:17px clamp(21px,6.6vw,34px) 15px}
+#registry .mast{padding:0;border:0;color:var(--sub)}
+#registry h2{font:normal 34px/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.03em;margin:16px 0 21px}
+#registry .writing{position:relative;padding:0 0 18px}
+#registry textarea{background:repeating-linear-gradient(transparent 0,transparent 35px,#342b211f 35px,#342b211f 36px);line-height:36px;font-size:17px;display:block;padding:0;border:0;height:clamp(144px,29dvh,252px);height:round(down,clamp(144px,30dvh,252px),36px);letter-spacing:.025em;caret-color:#803854}
+#registry textarea:focus{background-image:repeating-linear-gradient(transparent 0,transparent 35px,#9949684f 35px,#9949684f 36px)}
+#registry textarea::placeholder,#guestName::placeholder{color:#817a71}
+#remaining{position:absolute;bottom:-2px;right:0;font:12px/1.4 Georgia;color:var(--sub)}
+.signline{display:flex;align-items:center;gap:14px}
+#registry .signline label{font-size:15px;letter-spacing:.1em;flex:none}
+#registry .sig{margin:15px 0 4px}
+#registry .sig button{font-size:15px;letter-spacing:.25em;padding:0 22px 0 26px;background:#302f2e}
+#privacy{display:block}
+#bookStatus:empty{margin:0}
+.ledger{display:flex;align-items:center;gap:clamp(12px,4vw,25px);font:12px/1.65 "Songti SC",serif;color:#615c55;letter-spacing:.025em;margin-top:18px;border-top:1px solid var(--rule);padding:4px 0 0;flex-wrap:wrap;row-gap:0}
+.ledger b{font:normal 14px Georgia,serif;color:#37332f;margin-left:3px}
+#registry .ledger .crosslink{margin:0 0 0 auto;font:inherit;width:auto;border:0;padding:0;letter-spacing:.01em;text-underline-offset:4px;text-decoration:underline;text-decoration-color:#55493752}
+#range{display:block;margin:20px 0 7px;padding-top:14px;border-top:1px solid var(--rule)}
+#leaves article p{white-space:pre-wrap}
+@media(max-height:630px){#registry h2{margin:5px 0 12px;font-size:28px}#registry .sig{margin:6px 0}#registry .ledger{margin-top:8px}}
+#registry{color-scheme:light}
+#registry .mast button:focus-visible{outline:1px solid #756d62;outline-offset:-5px}
