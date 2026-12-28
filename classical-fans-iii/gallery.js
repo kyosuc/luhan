@@ -682,7 +682,7 @@ function init(){
  gl.uniform1i(unifs.uGloss,5);
  loadSurface(2,'uGrain','finish.png',[128,128,128,128],true);
  loadSurface(3,'uLightMap','ambient.png?v=12',[125,124,80,255]);
- loadSurface(4,'uWall','wash.png?v=12',[121,128,0,255]);
+ loadSurface(4,'uWall','wash.png?v=12.3',[121,128,0,255]);
  loadSurface(6,'uStamp','art/entry-poster.webp',[225,217,202,255]);
  for(const [key,data] of groups){
   let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
@@ -1302,7 +1302,10 @@ function viewFromLink(){
  const ar=Math.max(.36,innerWidth/Math.max(1,innerHeight));
  const framing=13*2.30/(ar*Math.tan(normalLens(ar)*.5));
  const wallZ=95.32+clamp(framing/(ar<1?.90:.76),43,103);
- const views={wall:[310,wallZ,0],mirror:[320,149,-2.31],hall:[387,237,-.022],table:[261,135,-2.36],plaza:ar<1?[398,336,Math.PI-.285]:[391,353,Math.PI-.085],facade:[401,370,-.09],foyer:[370,232,2.28],office:[184,107,-1.82],vip:[146,128,-1.994],reverse:ar<1?[392,221,Math.PI-.114]:[388,230,Math.PI],passage:[384,184,-Math.PI/2],east:[458,65,-Math.PI/2]};
+ // #gold looks squarely at the freestanding wall. Fit its outer edges
+ // on portrait phones and allow a little floor on landscape screens.
+ const goldDistance=clamp(30.3/(2*.81*ar*Math.tan(normalLens(ar)*.5)),ar<1?29:38,61);
+ const views={gold:[416.4-goldDistance,152.4,Math.PI/2],wall:[310,wallZ,0],mirror:[320,149,-2.31],hall:[387,237,-.022],table:[261,135,-2.36],plaza:ar<1?[398,336,Math.PI-.285]:[391,353,Math.PI-.085],facade:[401,370,-.09],foyer:[370,232,2.28],office:[184,107,-1.82],vip:[146,128,-1.994],reverse:ar<1?[392,221,Math.PI-.114]:[388,230,Math.PI],passage:[384,184,-Math.PI/2],east:[458,65,-Math.PI/2]};
  const name=location.hash.slice(1)||new URLSearchParams(location.search).get('view')||'door';
  if(name==='door'){resetEntrance();return;}
  const v=views[name];
