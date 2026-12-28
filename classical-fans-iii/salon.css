@@ -64,3 +64,17 @@ dialog#registry{width:min(418px,92vw);max-height:92dvh;background:#f8f6f0;--pape
 @media(max-height:630px){#registry h2{margin:5px 0 12px;font-size:28px}#registry .sig{margin:6px 0}#registry .ledger{margin-top:8px}}
 #registry{color-scheme:light}
 #registry .mast button:focus-visible{outline:1px solid #756d62;outline-offset:-5px}
+dialog#registry{background-color:#f6f3eb;background-image:var(--fibres),linear-gradient(115deg,#ede8df77,transparent 37%,#fff5 78%,#e0dbd055);box-shadow:0 28px 68px #120e0a57,0 2px 3px #201c1833,inset 0 0 0 1px #fff7}
+#registry .mast{justify-content:flex-start;gap:12px}
+#registry .mast .editionLogo{width:88px;height:auto;box-shadow:none;opacity:.93}
+#registry .mast span{font:10px Georgia,serif;letter-spacing:.095em}
+#registry .mast button{margin-left:auto}
+#registry h2{font-size:36px;margin:17px 0 22px}
+#registry h2 span{font:16px "Whisperer Song","Songti SC",serif;letter-spacing:.16em;margin-left:9px;color:#625b56}
+#registry .audience{display:flex;gap:14px}
+#registry .audience label{gap:5px;font-size:14px;letter-spacing:0}
+#registry input[type=radio]{accent-color:#90546a;width:14px;height:14px;margin:0}
+#registry .sig button{padding:0 15px 0 18px;font-family:"Whisperer Song","Songti SC",serif}
+#registry .ledger:before{content:"";height:2px;width:25px;position:absolute;top:-2px;background:#c08ba1}
+#registry .ledger{position:relative}
+@media(max-width:375px){#registry .audience{gap:8px}#registry .audience label{font-size:13px}#registry .sig button{padding:0 10px}#registry .mast span{font-size:9px}}

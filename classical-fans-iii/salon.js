@@ -136,15 +136,37 @@ async function forecast(){
  refresh();
 }
 const paper=document.createElement('canvas');
+// The writing sheet and the in-room print share a fine paper grain.
+const fibre=document.createElement('canvas');fibre.width=fibre.height=256;
+{
+ const f=fibre.getContext('2d');let seed=5189;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(let i=0;i<42000;i++){
+  f.fillStyle=rand()<.52?'rgba(75,49,32,.043)':'rgba(255,255,255,.32)';
+  f.fillRect(rand()*256,rand()*256,.5+rand()*1.7,.5+rand());
+ }
+ for(let i=0;i<750;i++){
+  const a=rand()*256,b=rand()*256;f.strokeStyle='rgba(84,58,43,.057)';f.lineWidth=.65;
+  f.beginPath();f.moveTo(a,b);f.quadraticCurveTo(a+2,b-2,a+rand()*7,b+rand()*5-3);f.stroke();
+ }
+ book.style.setProperty('--fibres','url('+fibre.toDataURL()+')');
+}
+const logo=book.querySelector('.editionLogo');
+logo.addEventListener('load',()=>{paper.width=1;paint();frameKey=softSignature=''});
 function paint(){
  if(paper.width===1024)return;
  paper.width=1024;paper.height=2048;
  const g=paper.getContext('2d'),wash=g.createLinearGradient(0,0,1024,2048);
- wash.addColorStop(0,'#e1dfd7');wash.addColorStop(.64,'#edeae2');wash.addColorStop(1,'#e9e6de');
+ wash.addColorStop(0,'#dfdad0');wash.addColorStop(.31,'#ebe7dc');wash.addColorStop(.83,'#e6e1d7');wash.addColorStop(.95,'#eee8df');wash.addColorStop(1,'#d7cfc2');
  g.fillStyle=wash;g.fillRect(0,0,1024,2048);
+ g.fillStyle=g.createPattern(fibre,'repeat');g.fillRect(0,0,1024,2048);
  g.scale(1,Math.SQRT2);
- g.fillStyle='#393834';g.font='112px Georgia, "Times New Roman", serif';
- g.fillText('Guest Book',100,235);
+ if(logo.naturalWidth)g.drawImage(logo,86,86,254,60);
+ g.fillStyle='#645954';g.font='25px Georgia, serif';g.fillText('SHANGHAI   2026–27',680,129,265);
+ g.fillStyle='#35312e';g.font='109px Georgia, serif';g.fillText('Guest Book',80,325);
+ g.fillStyle='#b9b2a7';for(let j=0;j<7;j++)g.fillRect(86,502+j*95,852,2);
+ g.fillRect(628,1250,310,2);g.fillStyle='#766c66';g.font='italic 31px Georgia, serif';g.fillText('Signature',474,1251);
+ g.fillStyle='#b78996';g.fillRect(86,1350,60,5);
  const tex=deskMaps['desk-book'];
  if(tex&&gl&&!gl.isContextLost()){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -192,7 +214,7 @@ async function loadBook(payload={action:'read'}){
   for(const e of entries){
    const article=document.createElement('article'),p=document.createElement('p'),by=document.createElement('div');
    p.textContent=e.body;by.className='byline';
-   by.textContent=(e.name||'匿名')+'　'+toShanghai(e.stamp).slice(0,10).replaceAll('-','.')+(e.shared?'':'　仅自己');
+   by.textContent=(e.name||'匿名')+'　'+toShanghai(e.stamp).slice(0,10).replaceAll('-','.')+(e.shared===2?'　仅给璐汗':e.shared===1?'　公开':'　仅自己');
    if(e.mine){
     const remove=document.createElement('button');remove.textContent='撤回';
     remove.onclick=()=>{if(remove.textContent==='撤回'){remove.textContent='确认撤回';return}loadBook({action:'remove',entry:e.id})};
@@ -206,12 +228,13 @@ async function loadBook(payload={action:'read'}){
 $('#older').onclick=()=>loadBook({action:'read',before:cursor});
 form.onsubmit=async e=>{
  e.preventDefault();const f=new FormData(form),b=form.querySelector('button');b.disabled=true;
- try{await loadBook({action:'sign',body:f.get('body'),name:f.get('name'),shared:f.has('shared')})}finally{b.disabled=false}
+ try{await loadBook({action:'sign',body:f.get('body'),name:f.get('name'),shared:f.get('audience')==='public',recipient:f.get('audience')})}finally{b.disabled=false}
 };
 function fieldState(){
  const left=180-form.elements.body.value.length;
  put('remaining',left<40?left+' / 180':'');
- put('privacy',!keep?'刷新后无法撤回，请谨慎留言。':form.elements.shared.checked?'所有访客可见，可在此浏览器撤回。':'未勾选时，仅此浏览器可见。');
+ const visibility=form.elements.audience.value==='public'?'所有访客可见。':'仅你和璐汗可见。';
+ put('privacy',visibility+(keep?'可在此浏览器撤回。':'刷新后无法撤回。'));
 }
 form.addEventListener('input',fieldState);fieldState();
 function open(el){
