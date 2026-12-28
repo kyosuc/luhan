@@ -7,4 +7,52 @@
 <aside id="map" hidden><div class="paneltop"><b>展厅平面</b><button class="close" aria-label="关闭平面图">×</button></div><div class="mapwrap"><img src="plan.jpg" alt="原方案平面图"><canvas id="loc" width="505" height="393"></canvas></div><div class="jumps"></div><p class="muted">粉点是你的位置。点平面图上的开放区域也可跳转。</p></aside>
 <aside id="refs" hidden><div class="paneltop"><b>原方案 · 16 个视角</b><button class="close" aria-label="关闭方案图">×</button></div><p class="muted">方案图可对照模型中的方向与挂画。</p><div id="grid"></div></aside>
 <dialog id="detail"><div class="paneltop"><b id="detailName"></b><button aria-label="关闭" id="detailClose">×</button></div><img id="detailImage" alt=""><p class="muted" id="detailNote"></p><button id="detailCompare" hidden>对照原方案 VIEW 7</button><button id="detailGo" hidden>到展厅对应位置</button></dialog>
-<noscript>需要开启 JavaScript 才能走进展厅。</noscript><script src="textures.js?v=12.3"></script><script src="gallery.js?v=12.4"></script></body></html>
+<noscript>需要开启 JavaScript 才能走进展厅。</noscript><script src="textures.js?v=12.3"></script><script src="gallery.js?v=12.4"></script><script>
+/* Anonymous CF3 visitor metrics. No IP, cookie, referrer, or fingerprint stored. */
+(() => {
+ if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
+     new URLSearchParams(location.search).get('stats') === 'off') return;
+ const root='https://whisperer-visit-counter.kyosuc.chatgpt.site';
+ const shanghaiDay=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ const post=(path,body)=>fetch(root+path,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'});
+ let counted=false, countTimer=null;
+ const countWhenVisible=()=>{
+  if(counted||countTimer!==null||document.visibilityState!=='visible')return;
+  countTimer=setTimeout(()=>{
+   countTimer=null;
+   if(counted||document.visibilityState!=='visible')return;
+   counted=true;
+   document.removeEventListener('visibilitychange',countWhenVisible);
+   let id='-';
+   try {
+    const key='cf3_count_daily_v1',day=shanghaiDay(),old=localStorage.getItem(key);
+    if(old&&old.startsWith(day+':')&&/^[a-f0-9]{32}$/.test(old.slice(11)))id=old.slice(11);
+    else {id=random();localStorage.setItem(key,day+':'+id);}
+   }catch{}
+   post('/collect/cf3','v1:'+id).catch(()=>{});
+  },1200);
+ };
+ document.addEventListener('visibilitychange',countWhenVisible);countWhenVisible();
+ let visit;
+ try{visit=random()}catch{return}
+ const day=shanghaiDay();
+ let played=0,since=document.visibilityState==='visible'?performance.now():null,last=-1,timer=null;
+ const current=()=>Math.min(1800000,played+(since===null?0:Math.max(0,performance.now()-since)));
+ const send=()=>{
+  const elapsed=current(),seconds=Math.floor(elapsed/1000);
+  if(!counted||elapsed<1200||seconds===last||shanghaiDay()!==day)return;
+  last=seconds;
+  post('/engage/cf3',visit+':'+seconds).then(r=>{if(!r.ok&&last===seconds)last=-1;}).catch(()=>{if(last===seconds)last=-1;});
+ };
+ const schedule=()=>{
+  clearTimeout(timer);
+  if(since===null||current()>=1800000||shanghaiDay()!==day)return;
+  timer=setTimeout(()=>{send();schedule()},last<0?1500:15000);
+ };
+ const pause=()=>{played=current();since=null;clearTimeout(timer);send()};
+ const resume=()=>{if(since===null&&document.visibilityState==='visible')since=performance.now();schedule()};
+ document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'?resume():pause());
+ window.addEventListener('pagehide',pause);window.addEventListener('pageshow',resume);schedule();
+})();
+</script></body></html>
