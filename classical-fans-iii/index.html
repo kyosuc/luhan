@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no"><meta name="color-scheme" content="dark"><link rel="preload" href="wash.png?v=12.3" as="image"><link rel="preload" href="ambient.png?v=12" as="image"><title>古典粉Ⅲ｜上海玉兰堂</title><link rel="stylesheet" href="style.css?v=10.7"><link rel="stylesheet" href="salon.css?v=15"></head><body><canvas id="scene" aria-label="《古典粉Ⅲ》上海三维展厅"></canvas><header><div id="posterMark"><strong aria-label="古典粉Ⅲ"><span>古</span><span>典</span><span>粉</span><span>Ⅲ</span></strong><small lang="en">Classical Fans III</small><p class="artist">璐汗 <em lang="en">Lu Han</em></p><p class="dates" aria-label="2026年12月26日至2027年2月17日">2026/12/26-2/17</p></div><div id="headActions"><button id="lock" aria-pressed="true">平视已锁</button><button id="home">回入口</button></div></header><footer><div id="moveControl"><div id="stick" role="region" aria-label="左手移动摇杆"><i></i></div><b class="control-caption" aria-hidden="true">移动</b></div></footer><div id="note">正在载入展厅</div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no"><meta name="color-scheme" content="dark"><link rel="preload" href="wash.png?v=12.3" as="image"><link rel="preload" href="ambient.png?v=12" as="image"><title>古典粉Ⅲ｜上海玉兰堂</title><link rel="stylesheet" href="style.css?v=10.7"><link rel="stylesheet" href="salon.css?v=16"></head><body><canvas id="scene" aria-label="《古典粉Ⅲ》上海三维展厅"></canvas><header><div id="posterMark"><strong aria-label="古典粉Ⅲ"><span>古</span><span>典</span><span>粉</span><span>Ⅲ</span></strong><small lang="en">Classical Fans III</small><p class="artist">璐汗 <em lang="en">Lu Han</em></p><p class="dates" aria-label="2026年12月26日至2027年2月17日">2026/12/26-2/17</p></div><div id="headActions"><button id="lock" aria-pressed="true">平视已锁</button><button id="home">回入口</button></div></header><footer><div id="moveControl"><div id="stick" role="region" aria-label="左手移动摇杆"><i></i></div><b class="control-caption" aria-hidden="true">移动</b></div></footer><div id="note">正在载入展厅</div>
 
 <div id="lookpad" role="region" aria-label="右手转向触控区"><b class="control-caption" aria-hidden="true">转向</b></div>
 
@@ -8,28 +8,24 @@
 <aside id="refs" hidden><div class="paneltop"><b>原方案 · 16 个视角</b><button class="close" aria-label="关闭方案图">×</button></div><p class="muted">方案图可对照模型中的方向与挂画。</p><div id="grid"></div></aside>
 <dialog id="detail"><div class="paneltop"><b id="detailName"></b><button aria-label="关闭" id="detailClose">×</button></div><img id="detailImage" alt=""><p class="muted" id="detailNote"></p><button id="detailCompare" hidden>对照原方案 VIEW 7</button><button id="detailGo" hidden>到展厅对应位置</button></dialog>
 <div id="visitWhisper" role="status"></div>
-<dialog class="folio" id="chronicle" aria-label="上海天气与到访记录">
+<dialog class="folio" id="chronicle" aria-label="上海时间与天气">
  <div class="mast"><span>玉兰堂　上海　 /　 SHANGHAI</span><button aria-label="关闭" type="button">×</button></div>
  <div id="almanac"></div><div id="localTime"></div>
  <div id="weatherNow"></div><div id="daysAhead"></div>
- <small id="range"></small>
- <div class="credit"><label><input id="audioSwitch" type="checkbox">室外环境声</label><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">天气  /  Open-Meteo</a></div>
+ <div class="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">天气  /  Open-Meteo</a></div>
  <button class="crosslink" data-to="registry">返回留言页</button>
 </dialog>
 <dialog class="folio" id="registry" aria-label="留言与签字">
- <div class="mast"><img class="editionLogo" src="poster-logotype.webp" alt="古典粉 Ⅲ"><span>SHANGHAI　2026–27</span><button aria-label="关闭" type="button">×</button></div>
- <h2 lang="en">Guest Book <span lang="zh">留言</span></h2>
+ <div class="mast"><h2>留言</h2><button aria-label="关闭" type="button">×</button></div>
  <form id="inscribe">
-  <div class="writing"><textarea name="body" aria-label="留言" rows="6" maxlength="180" required placeholder="写下你的观展感受…" aria-describedby="privacy"></textarea><output id="remaining" aria-live="off"></output></div>
-  <div class="signline"><label for="guestName">署名</label><input id="guestName" name="name" aria-label="署名" type="text" maxlength="22" placeholder="选填" autocomplete="off"></div>
-  <div class="sig"><div class="audience"><label><input type="radio" name="audience" value="artist" checked>仅给璐汗</label><label><input type="radio" name="audience" value="public">公开留言</label></div><button type="submit">落款</button></div>
-  <small id="privacy">仅你和璐汗可见。</small>
+  <div class="writing"><textarea name="body" aria-label="留言" rows="6" maxlength="180" required></textarea><output id="remaining" aria-live="off"></output></div>
+  <div class="signline"><input id="guestName" name="name" aria-label="署名" type="text" maxlength="22" placeholder="署名" autocomplete="off"><button type="submit">公开发布</button></div>
  </form>
  <div id="bookStatus" role="status"></div>
- <div class="ledger"><span>今日来访 <b id="today">—</b></span><span>累计来访 <b id="total">—</b></span><button class="crosslink" data-to="chronicle" aria-label="上海时间、天气与统计说明">上海 <span id="shTime"></span></button></div>
+ <div class="ledger"><button class="crosslink" data-to="chronicle" aria-label="上海时间与天气">上海 <span id="shTime"></span></button></div>
  <div id="leaves"></div><button id="older" hidden>往前翻一页</button>
 </dialog>
-<noscript>需要开启 JavaScript 才能走进展厅。</noscript><script src="textures.js?v=12.3"></script><script src="gallery.js?v=15"></script><script data-api="https://whisperer-visit-counter.kyosuc.chatgpt.site/cf3" src="salon.js?v=15"></script><script>
+<noscript>需要开启 JavaScript 才能走进展厅。</noscript><script src="textures.js?v=12.3"></script><script src="gallery.js?v=16"></script><script data-api="https://whisperer-visit-counter.kyosuc.chatgpt.site/cf3" src="salon.js?v=16"></script><script>
 /* Anonymous CF3 visitor metrics. No IP, cookie, referrer, or fingerprint stored. */
 (() => {
  if (/^#(sun|dusk|rain|snow|night)$/.test(location.hash) || navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||

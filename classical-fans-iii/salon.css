@@ -44,37 +44,39 @@ dialog.folio[open]{justify-items:stretch;align-items:stretch}
 /* The sheet opens at writing size. */
 dialog#registry{width:min(418px,92vw);max-height:92dvh;background:#f8f6f0;--paper:#f8f6f0;--sub:#6b665f;padding:17px clamp(21px,6.6vw,34px) 15px}
 #registry .mast{padding:0;border:0;color:var(--sub)}
-#registry h2{font:normal 34px/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.03em;margin:16px 0 21px}
 #registry .writing{position:relative;padding:0 0 18px}
 #registry textarea{background:repeating-linear-gradient(transparent 0,transparent 35px,#342b211f 35px,#342b211f 36px);line-height:36px;font-size:17px;display:block;padding:0;border:0;height:clamp(144px,29dvh,252px);height:round(down,clamp(144px,30dvh,252px),36px);letter-spacing:.025em;caret-color:#803854}
 #registry textarea:focus{background-image:repeating-linear-gradient(transparent 0,transparent 35px,#9949684f 35px,#9949684f 36px)}
 #registry textarea::placeholder,#guestName::placeholder{color:#817a71}
 #remaining{position:absolute;bottom:-2px;right:0;font:12px/1.4 Georgia;color:var(--sub)}
 .signline{display:flex;align-items:center;gap:14px}
-#registry .signline label{font-size:15px;letter-spacing:.1em;flex:none}
-#registry .sig{margin:15px 0 4px}
-#registry .sig button{font-size:15px;letter-spacing:.25em;padding:0 22px 0 26px;background:#302f2e}
-#privacy{display:block}
 #bookStatus:empty{margin:0}
 .ledger{display:flex;align-items:center;gap:clamp(12px,4vw,25px);font:12px/1.65 "Songti SC",serif;color:#615c55;letter-spacing:.025em;margin-top:18px;border-top:1px solid var(--rule);padding:4px 0 0;flex-wrap:wrap;row-gap:0}
-.ledger b{font:normal 14px Georgia,serif;color:#37332f;margin-left:3px}
 #registry .ledger .crosslink{margin:0 0 0 auto;font:inherit;width:auto;border:0;padding:0;letter-spacing:.01em;text-underline-offset:4px;text-decoration:underline;text-decoration-color:#55493752}
-#range{display:block;margin:20px 0 7px;padding-top:14px;border-top:1px solid var(--rule)}
 #leaves article p{white-space:pre-wrap}
 @media(max-height:630px){#registry h2{margin:5px 0 12px;font-size:28px}#registry .sig{margin:6px 0}#registry .ledger{margin-top:8px}}
 #registry{color-scheme:light}
 #registry .mast button:focus-visible{outline:1px solid #756d62;outline-offset:-5px}
 dialog#registry{background-color:#f6f3eb;background-image:var(--fibres),linear-gradient(115deg,#ede8df77,transparent 37%,#fff5 78%,#e0dbd055);box-shadow:0 28px 68px #120e0a57,0 2px 3px #201c1833,inset 0 0 0 1px #fff7}
 #registry .mast{justify-content:flex-start;gap:12px}
-#registry .mast .editionLogo{width:88px;height:auto;box-shadow:none;opacity:.93}
-#registry .mast span{font:10px Georgia,serif;letter-spacing:.095em}
 #registry .mast button{margin-left:auto}
-#registry h2{font-size:36px;margin:17px 0 22px}
-#registry h2 span{font:16px "Whisperer Song","Songti SC",serif;letter-spacing:.16em;margin-left:9px;color:#625b56}
-#registry .audience{display:flex;gap:14px}
-#registry .audience label{gap:5px;font-size:14px;letter-spacing:0}
 #registry input[type=radio]{accent-color:#90546a;width:14px;height:14px;margin:0}
-#registry .sig button{padding:0 15px 0 18px;font-family:"Whisperer Song","Songti SC",serif}
 #registry .ledger:before{content:"";height:2px;width:25px;position:absolute;top:-2px;background:#c08ba1}
 #registry .ledger{position:relative}
-@media(max-width:375px){#registry .audience{gap:8px}#registry .audience label{font-size:13px}#registry .sig button{padding:0 10px}#registry .mast span{font-size:9px}}
+
+@font-face{font-family:LetterSong;src:url(letter-song.woff) format('woff');font-display:swap}
+dialog#registry,#registry textarea,#registry input,#registry button,#registry .byline{font-family:LetterSong,"Songti SC","Noto Serif CJK SC","STSong",serif}
+#registry .mast{padding:9px 0 23px;color:#332c2c}
+#registry h2{margin:0;font:400 27px/1.35 LetterSong,"Songti SC",serif;letter-spacing:.23em}
+#registry .mast button{font:21px Georgia;color:#716b65;height:44px}
+#registry .signline{margin:4px 0 20px;gap:24px}
+#registry input{min-width:0;max-width:55%;letter-spacing:.09em;padding:7px 0}
+#registry .signline button{margin-left:auto;white-space:nowrap;letter-spacing:.12em;font-size:15px;height:44px;color:#693f50;text-decoration:underline;text-decoration-color:#c587a2;text-underline-offset:8px}
+#registry .signline button:disabled{opacity:.5}
+#registry .ledger{border:0;margin:0;padding:0}
+#registry .ledger:before{display:none}
+#registry .ledger .crosslink{font:12px LetterSong,Georgia,"Songti SC",serif;letter-spacing:.07em;padding:12px 0;text-decoration:none}
+#registry #leaves article:first-child{position:relative}
+#registry #leaves article:first-child:before{content:"";position:absolute;top:-1px;left:0;width:24px;height:2px;background:#ca8da5}
+#registry .byline{font-size:12px}
+#chronicle .credit{justify-content:flex-end;font-size:11px;color:var(--sub)}
