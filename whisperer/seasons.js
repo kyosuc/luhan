@@ -90,7 +90,7 @@ function surface(kind){
  bc*=1.-.21*wet;
  `:road?`
  float outside=smoothstep(.12,1.15,max(-9.04-bjP.x,bjP.z-5.78));
- float low=1.-smoothstep(.31,.53,patches+.11*bjNoise(q*7.)+.23*(1.-wet));
+ float low=1.-smoothstep(.48,.62,patches+.095*bjNoise(q*7.)+.23*(1.-wet));
  float pool=low*smoothstep(.15,.83,wet)*outside;
  bc*=1.-outside*wet*.38;
  vec3 eyeRay=normalize(bjP-cameraPosition);
@@ -101,6 +101,11 @@ function surface(kind){
  `:''}
  float sun=bjLight.x*(1.-bjLight.z);
  float shade=.86+.14*smoothstep(.18,.65,patches);
+ if(bjP.y<.22){
+  vec2 root=q+vec2(15.59,2.29);
+  vec2 delta=root+bjSun.xz*min(11.,3.8/max(.18,bjSun.y));
+  shade*=1.-.55*exp(-dot(root,root)*1.55)-(.16+.27*spring)*exp(-dot(delta,delta)*.18)*smoothstep(.25,.89,patches);
+ }
  vec3 lit=bc*mix(vec3(.046,.068,.13),vec3(1.03,1.,.95)*(.97-.31*bjLight.z),bjLight.x);
  lit*=mix(1.,shade,sun);
  lit+=bc*vec3(.48,.13,.025)*bjLight.y*(1.-.62*bjLight.z);
@@ -121,9 +126,9 @@ export function garden(T,scene,web,redraw){
   if(k==='leaf'||k==='blade')plants.push([g,k])
   if(k==='leaf'||k==='blade'){
    // Randomize whole triangles once so thinning affects the whole canopy.
-   let order=Array.from({length:g.attributes.position.count/3},(_,i)=>i)
+   const stride=k==='leaf'?6:3;let order=Array.from({length:g.attributes.position.count/stride},(_,i)=>i)
    for(let i=order.length-1;i>0;i--){const j=((i*12347+61)%7919)%(i+1);[order[i],order[j]]=[order[j],order[i]]}
-   g.setIndex(order.flatMap(i=>[3*i,3*i+1,3*i+2]))
+   g.setIndex(order.flatMap(i=>Array.from({length:stride},(_,j)=>i*stride+j)))
   }
   if(!web){
    if(m.map)fallback.push([k,m.map,m.map.image.data.slice()])
@@ -147,7 +152,14 @@ export function garden(T,scene,web,redraw){
  const count=web?1900:380,arr=new Float32Array(count*9),geo=new T.BufferGeometry()
  const attr=new T.BufferAttribute(arr,3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('position',attr)
+ const uv=new Float32Array(count*6)
+ for(let i=0;i<count;i++)uv.set([-1,-1,1,-1,0,1],i*6)
+ geo.setAttribute('uv',new T.BufferAttribute(uv,2))
  const drops=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:.48,depthWrite:false}))
+ drops.material.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 particleUV;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nparticleUV=uv;')
+  shader.fragmentShader='varying vec2 particleUV;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=1.-smoothstep(.21,1.,length((particleUV+vec2(0.,.28))*vec2(1.87,1.46)));\n#include <opaque_fragment>')
+ }
  drops.frustumCulled=false;drops.renderOrder=1;drops.userData.bounds=new T.Box3(new T.Vector3(-28,-1,-12),new T.Vector3(10,11,26));scene.add(drops)
  const seeds=Array.from({length:count},()=>[Math.random(),Math.random(),Math.random(),Math.random()])
  let cached,state,mode='',last=0,phase=0,minute=-1,busy=false
@@ -166,7 +178,7 @@ export function garden(T,scene,web,redraw){
   land.set(v.pack,v.wet,v.dx*breeze,v.dz*breeze);season.set(v.green,v.gold,phase,0)
   for(const [g,k] of plants){
    const ratio=k==='leaf'?v.leaves:(1-.64*v.pack)
-   g.setDrawRange(0,3*Math.floor(g.attributes.position.count/3*ratio))
+   const stride=k==='leaf'?6:3;g.setDrawRange(0,stride*Math.floor(g.attributes.position.count/stride*ratio))
   }
   for(const [k,a,orig] of fallback){
    const f=.07+.93*v.daylight
@@ -195,8 +207,8 @@ export function garden(T,scene,web,redraw){
    const lateral=(.12+.33*wind)*(snow?.65:1),travel=fall/speed*lateral
    const x=(office?-3.72+(a-.5)*16:-10-b*14)+dx*travel+(snow?.17*Math.sin(phase*1.4+j*53):0)
    const z=(office?6.6+b*14:(a-.5)*19)+dz*travel
-   const size=(snow?.014:.0028+.002*rain)*(.68+j*.8)
-   const len=snow?size*2:.036+.076*rain
+   const size=(snow?.017:.004+.003*rain)*(.68+j*.8)
+   const len=snow?size*1.52:.054+.102*rain
    const ix=office?size:0,iz=office?0:size
    const y0=(office?z<5.96:x> -9.43)?-4:y
    arr.set([x-ix,y0,z-iz,x+ix,y0,z+iz,x-dx*len*lateral/speed,y0+len,z-dz*len*lateral/speed],9*i)

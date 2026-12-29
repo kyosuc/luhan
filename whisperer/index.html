@@ -87,7 +87,7 @@ header{align-items:flex-start;gap:8px;padding: max(21px,env(safe-area-inset-top)
 <a id="parkCredit" hidden href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;font:10px Georgia,serif;color:#fffe;text-shadow:0 1px 3px #111,0 0 5px #111;text-decoration:none">Open-Meteo</a>
 <a id="seasonStudy" hidden href="#garden" style="position:fixed;top:17%;left:50%;transform:translateX(-50%);z-index:10;font:13px serif;background:#25242bba;padding:9px 14px;color:white;text-decoration:none">模拟天气 · 返回实时</a>
 <script type=module>
-import {garden} from './seasons.js?v=1'
+import {garden} from './seasons.js?v=2'
 import * as T from './three.js'
 import {sculpt21} from './wing-asset21.js'
 const $=s=>document.querySelector(s),note=$('#note'),scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.025,180),pi=Math.PI,P=pi/2,{sin,cos,hypot,max,min,exp}=Math
@@ -1221,11 +1221,15 @@ function lawn(office){
     let dir=ang+(q-1)*.86, l=(.27+hash(j,key+q*7)*.53)*sc
     const end2=[end[0]+l*cos(dir),end[1]+l*.74,end[2]+l*sin(dir)]
     twig(q<2?mid:end,end2,.013,.0035,0x827b6a)
-    const n=(j+q+key)%4===0?0:48
+    const n=(j+q+key)%5===0?24:80
     for(let i=0;i<n;i++){
-     const a0=i*2.4, r0=sc*(.09+.38*hash(i,j+key+q)), dd=end2[0]+r0*cos(a0),uu=end2[2]+r0*sin(a0),yy=end2[1]+(hash(i,j+q+49)-.52)*.64*sc
+     const a0=i*2.4, r0=sc*(.10+.48*hash(i,j+key+q)), dd=end2[0]+r0*cos(a0),uu=end2[2]+r0*sin(a0),yy=end2[1]+(hash(i,j+q+49)-.52)*.64*sc
      const w=sc*(.033+.043*hash(i,48)),k=[0xb68b43,0xcba65c,0x968a4b,0xb7a364,0xc5ae64,0xa37e3e][(i+j)%6]
-     tri([dd-w,yy,uu-.65*w],[dd+w,yy+w,uu+.31*w],[dd,yy-w,uu+w],k,.84+.20*hash(i,q+key))
+     const angle=hash(i+q,key+j)*pi*2,tilt=hash(i+12,key+j)*1.8-1
+     const blade=(v,t)=>[dd+w*(v*cos(angle)-t*.55*sin(angle)),yy+w*(v*tilt+t*.46-.23*v*v),uu+w*(v*sin(angle)+t*.55*cos(angle))]
+     const base=blade(-1,0),tip=blade(1,0)
+     tri(base,tip,blade(.05,1),k,.83+.27*hash(i,q+key))
+     tri(base,blade(.05,-1),tip,k,.69+.26*hash(i,q+key))
     }
    }
   }
@@ -1565,7 +1569,7 @@ function parkView(){
  const mode=location.hash.slice(1)
  if(!['garden','window','spring','summer','autumn','winter','snow','rain','night'].includes(mode))return
  reset();park.preview(mode)
- if(mode==='window'){x=-5.57;z=.85;yaw=pi}
+ if(mode==='window'){x=-4.56;z=1.07;yaw=pi+.48}
  else{x=-8.23;z=.01;yaw=P}
  const tag=$('#seasonStudy')
  tag.hidden=mode==='garden'||mode==='window'
