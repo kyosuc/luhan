@@ -25,6 +25,7 @@ const studies={night:['22:30',.32,0,0,'夜间'],sun:['12:30',.14,0,0,'晴日'],d
 const study=()=>Object.hasOwn(studies,location.hash.slice(1))?studies[location.hash.slice(1)]:null;
 const live=document.createElement('a');live.className='studyExit';live.href=location.origin+location.pathname+location.search+'#sky';live.hidden=true;document.body.append(live);
 const sh={precipitating:false,climate:[1,.5,0,0],sun:[0,1,0,0],wind:[0,0,0,0]};
+let cloudSpeed=.005,lastSky=0;
 let since,visits,wx,busy=false,noticeTimeout,offset=0;
 function whisper(){
  if(viewerOpen()||document.hidden)return;
@@ -91,7 +92,7 @@ function refresh(){
  const speed=c?.wind_speed_10m||0;
  sh.wind[0]=Math.sin((c?.wind_direction_10m||0)*Math.PI/180)*Math.min(.62,speed*.08);
  if(view)sh.wind[0]=.23;
- sh.wind[1]=(Date.now()+offset)/60000%1440*.0012*(1+speed);
+ cloudSpeed=.004+Math.min(9,speed)*.00085;
  const daylight=sh.climate[0],haze=sh.climate[1];
  sh.pal=['rgb('+[134+35*haze,168+12*haze,194].map(v=>Math.round(22+daylight*(v-22))).join(',')+')','#efece5','#aaa69d'];
  put('almanac',date.slice(0,10).replaceAll('-',' . ')+'　'+season(month)+'季');
@@ -244,6 +245,14 @@ sh.tick=t=>{
  const key=Math.floor((Date.now()+offset)/60000);
  if(minute!==key){minute=key;refresh()}
  
+ // Move only the cloud sampling coordinates, at most eight redraws per second at rest.
+ if(!document.hidden&&!reduceMotion.matches&&!viewerOpen()&&z>240&&Math.cos(yaw)<.25){
+  const dt=t-lastSky;
+  if(dt>=125){
+   sh.wind[1]+=Math.min(dt,250)*.001*cloudSpeed;
+   lastSky=t;frameKey=softSignature='';
+  }
+ }else lastSky=t;
  sh.precipitating=!!(sh.climate[2]||sh.climate[3])&&!reduceMotion.matches&&!viewerOpen()&&z>240&&Math.cos(yaw)<.35;
  if(sh.precipitating&&t-lastRain>=60){
   sh.wind[2]=t/1000;lastRain=t;frameKey='';
