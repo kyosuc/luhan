@@ -84,7 +84,10 @@ header{align-items:flex-start;gap:8px;padding: max(21px,env(safe-area-inset-top)
 
 <button id="fieldPhoto" class="fieldPhoto" type="button" aria-hidden="true" tabindex="-1"><img alt="" draggable="false"></button>
 <dialog id="fieldViewer" aria-label="展览现场照片"><button id="fieldClose" type="button" aria-label="关闭照片，点屏幕任意处" autofocus><img alt="" draggable="false"></button></dialog>
+<a id="parkCredit" hidden href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;font:10px Georgia,serif;color:#fffe;text-shadow:0 1px 3px #111,0 0 5px #111;text-decoration:none">Open-Meteo</a>
+<a id="seasonStudy" hidden href="#garden" style="position:fixed;top:17%;left:50%;transform:translateX(-50%);z-index:10;font:13px serif;background:#25242bba;padding:9px 14px;color:white;text-decoration:none">模拟天气 · 返回实时</a>
 <script type=module>
+import {garden} from './seasons.js?v=1'
 import * as T from './three.js'
 import {sculpt21} from './wing-asset21.js'
 const $=s=>document.querySelector(s),note=$('#note'),scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.025,180),pi=Math.PI,P=pi/2,{sin,cos,hypot,max,min,exp}=Math
@@ -170,7 +173,7 @@ function software(){
  let t=[v.x,v.y,-v.z,map?U.getX(i):C?C.getX(i):col.r,map?U.getY(i):C?C.getY(i):col.g,C?C.getZ(i):col.b]
  arr.push(t);if(t[2]>=near)t.scr=project(t)
  }
- for(let i=0;i<(J?J.length:pos.count);i+=3){
+ for(let i=0;i<min(g.drawRange.count,J?J.length:pos.count);i+=3){
  let a=arr[J?J[i]:i],b=arr[J?J[i+1]:i+1],c=arr[J?J[i+2]:i+2]
  if(!a.scr&&!b.scr&&!c.scr)continue
  if(a.scr&&b.scr&&c.scr){triangle(a.scr,b.scr,c.scr,map?.pixels,mat.opacity);continue}
@@ -1061,6 +1064,7 @@ wingStudy()
 const parkLaneWidth=3.38
 const parkLaneZ=x=>15.62+.72*sin((x+4)*.029)
 const onParkLane=(x,z)=>Math.abs(z-parkLaneZ(x))<parkLaneWidth/2+.24
+const parkStart=scene.children.length
 function lawn(office){
  const pt=(d,y,u)=>office?[-3.72+u,y,5.78+d]:[-9.04-d,y,.06+u]
  const tc=(px,pz)=>office?[pz-5.78,px+3.72]:[-9.04-px,pz-.06]
@@ -1082,6 +1086,7 @@ function lawn(office){
   const t=min(1,q), paved=144+19*mottle+13*grit
   return [T.MathUtils.lerp(T.MathUtils.lerp(rr,paved,t),181,mist),T.MathUtils.lerp(T.MathUtils.lerp(gg,paved-3,t),179,mist),T.MathUtils.lerp(T.MathUtils.lerp(bb,paved-12,t),151,mist)]
  })
+ tile.userData.garden='grass'
  if(r.isWebGLRenderer){const m=tile.material.map;m.generateMipmaps=true;m.minFilter=T.LinearMipmapLinearFilter;m.anisotropy=4;m.needsUpdate=true}
 
  // A west-facing visitor's right is negative local u. This ribbon runs
@@ -1141,7 +1146,7 @@ function lawn(office){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(indices)
   const paved=mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0)
-  paved.name='entry-stone-path'
+  paved.name='entry-stone-path';paved.userData.garden='path'
   const fascia=new T.BufferGeometry();fascia.setAttribute('position',new T.Float32BufferAttribute(edges,3))
   mesh(fascia,new T.MeshBasicMaterial({color:edgeTone,side:T.DoubleSide}),0,0,0)
  }
@@ -1158,9 +1163,10 @@ function lawn(office){
   verts.push(...pt(...a),...pt(...b),...pt(...c))
   const v=new T.Color(k).multiplyScalar(l).toArray();colors.push(...v,...v,...v)
  }
- function plantMesh(){
+ function plantMesh(kind='solid'){
+  if(!verts.length)return
   let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0)
+  mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0).userData.garden=kind
   verts=[];colors=[]
  }
  // Thin near-field blades, lit tips and irregular dry patches; no waving
@@ -1192,7 +1198,7 @@ function lawn(office){
   tri([d-dx,y,u-dz],[d+dx,y,u+dz],[d+.046*cos(a),y+h,u+.047*sin(a)],c,.83+.17*hash(i,95))
   if(i%3===0)tri([d-.038,y+.010,u+.018],[d+.006,y+.016,u-.024],[d+.043,y+.009,u+.021],i%9===0?0xc29d52:0xa88851)
  }
- plantMesh()
+ plantMesh('blade')
  function tree(d,u,sc,key){
   const twig=(a,b,r1,r2,k)=>rod(...pt(...a),...pt(...b),r1*sc,r2*sc,k)
   let a=[d,lawnY,u],b=[d+.10*sc,1.31*sc,u-.075*sc],c=[d-.19*sc,2.65*sc,u+.075*sc],tip=[d-.08*sc,4.90*sc,u+.12*sc]
@@ -1205,6 +1211,7 @@ function lawn(office){
    const bd=d+dx+cos(angle)*rad,bu=u+sin(angle)*rad
    tri([bd,y,bu],[bd-.047*sin(angle)*sc,y+.19*sc,bu+.047*cos(angle)*sc],[bd+.057*sin(angle)*sc,y+.28*sc,bu-.057*cos(angle)*sc],j%4===0?0xafada0:0x807d70,.83+hash(j,key)*.16)
   }
+  plantMesh()
   for(let j=0;j<14;j++){
    const h=(1.87+j*.186)*sc, ang=j*2.39+key, len=(.61+1.50*hash(j,key))*sc
    const jroot=[d-.095*sc,h,u], mid=[d+.57*len*cos(ang),h+.45*sc,u+.57*len*sin(ang)]
@@ -1222,6 +1229,7 @@ function lawn(office){
     }
    }
   }
+  plantMesh('leaf')
  }
  // The park's distant open-sided glamping shelters, not pasted photographs.
  // Local coordinates are depth / height / width relative to the selected exterior view.
@@ -1352,6 +1360,7 @@ function lawn(office){
    quad(-half-.14,-half,lawnY+.018,lawnY+.046,curb,.9)
    quad(half,half+.14,lawnY+.046,lawnY+.018,curb,.83)
   }
+  plantMesh('path')
   canopy(18.9,-8.25,4.02,3.55,2.50,-.22)
   canopy(23.5,-11.65,4.55,3.96,2.72,.24)
  }
@@ -1371,10 +1380,11 @@ function lawn(office){
   cols.push(...new T.Color().setRGB((181+47*horizon+cloud)/255,(202+28*horizon+cloud)/255,(217+12*horizon+cloud)/255,T.SRGBColorSpace).toArray())
  }
  sky.setAttribute('color',new T.Float32BufferAttribute(cols,3))
- mesh(sky,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0)
+ mesh(sky,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0).userData.garden='sky'
 }
 function absPower(a,p){return Math.abs(a)**p}
 lawn(false);lawn(true)
+for(const o of scene.children.slice(parkStart))o.userData.garden||='solid'
 let receptionStart=scene.children.length
 
 // Reception, looking to the left of the approach
@@ -1525,18 +1535,18 @@ function batchSolids(){
   if(o.material!==vm)continue
   o.updateMatrix()
   let g=o.geometry,p=g.attributes.position,c=g.attributes.color,v=new T.Vector3().fromBufferAttribute(p,0).applyMatrix4(o.matrix)
-  let look=o.userData.look||'';let key=Math.floor(v.x/3)+','+Math.floor(v.z/3)+','+Math.floor(v.y/3)+','+look
-  if(!bins.has(key))bins.set(key,{pos:[],col:[],idx:[],look})
+  let look=o.userData.look||'',out=o.userData.garden;let key=(out||'inside')+','+Math.floor(v.x/3)+','+Math.floor(v.z/3)+','+Math.floor(v.y/3)+','+look
+  if(!bins.has(key))bins.set(key,{pos:[],col:[],idx:[],look,out})
   let {pos,col,idx}=bins.get(key),base=pos.length/3
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrix);pos.push(v.x,v.y,v.z);col.push(c.getX(i),c.getY(i),c.getZ(i))}
   if(g.index)for(let i of g.index.array)idx.push(base+i)
   else for(let i=0;i<g.attributes.position.count;i++)idx.push(base+i)
   scene.remove(o)
  }
- for(let {pos,col,idx,look} of bins.values()){
+ for(let {pos,col,idx,look,out} of bins.values()){
   let g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx)
-  const o=mesh(g,vm,0,0,0);if(look)lookTag(o,look)
+  const o=mesh(g,vm,0,0,0);if(out)o.userData.garden=out;if(look)lookTag(o,look)
  }
  for(const o of scene.children.slice())if(o.material.transparent&&o.material.map?.isDataTexture){scene.remove(o);scene.add(o)}
  scene.updateMatrixWorld(true)
@@ -1545,12 +1555,23 @@ function batchSolids(){
 batchSolids()
 scene.add(boundaryGrid);boundaryGrid.geometry.computeBoundingSphere();boundaryGrid.geometry.computeBoundingBox()
 boundaryGrid.userData.bounds=boundaryGrid.geometry.boundingBox.clone()
+const park=garden(T,scene,r.isWebGLRenderer,()=>{dirty=true})
 let x,z,yaw,pitch,locked=true,keys={},joy=[0,0],turn=null,pad=null,stick=$('#stick')
 const lookpad=$('#lookpad')
 // Stand just inside the exterior glazing, with a clear line into the arch
 // and enough depth to see the reception and office in portrait view.
 function reset(){halt();x=-8.40;z=-.24;yaw=-P;pitch=0;setBoundaryOpacity(0);dirty=true}
-reset();$('#home').onclick=reset;
+function parkView(){
+ const mode=location.hash.slice(1)
+ if(!['garden','window','spring','summer','autumn','winter','snow','rain','night'].includes(mode))return
+ reset();park.preview(mode)
+ if(mode==='window'){x=-5.57;z=.85;yaw=pi}
+ else{x=-8.23;z=.01;yaw=P}
+ const tag=$('#seasonStudy')
+ tag.hidden=mode==='garden'||mode==='window'
+}
+reset();parkView();addEventListener('hashchange',parkView)
+$('#home').onclick=()=>{park.preview('');$('#seasonStudy').hidden=true;reset()}
 
 $('#lock').onclick=e=>{locked=!locked;e.target.textContent=locked?'平视已锁':'自由视角';pitch=0;dirty=true}
 let scale=1.75,slow=0,fast=0,quietAt=0,wasActive=false
@@ -1707,6 +1728,7 @@ function tick(t){
   setBoundaryOpacity(current+(target-current)*(1-exp(-dt*(target>current?5.8:8.5))))
   dirty=true
  }
+ park.tick(t,x,z,yaw)
  syncField(t)
  if(dirty){
  cam.position.set(x,1.54,z);cam.rotation.set(pitch,yaw,0,'YXZ');r.render(scene,cam);dirty=false
