@@ -24,8 +24,8 @@ const api=async(path,data)=>{
 const studies={night:['22:30',.32,0,0,'夜间'],sun:['12:30',.14,0,0,'晴日'],dusk:['16:52',.31,0,0,'日落'],rain:['14:00',.91,.86,0,'雨天'],snow:['11:00',.97,0,.92,'落雪']};
 const study=()=>Object.hasOwn(studies,location.hash.slice(1))?studies[location.hash.slice(1)]:null;
 const live=document.createElement('a');live.className='studyExit';live.href=location.origin+location.pathname+location.search+'#sky';live.hidden=true;document.body.append(live);
-const sh={precipitating:false,climate:[1,.5,0,0],sun:[0,1,0,0],wind:[0,0,0,0]};
-let cloudSpeed=.005,lastSky=0;
+const sh={precipitating:false,climate:[1,.5,0,0],sun:[0,1,0,0],wind:[0,0,0,0],weather:[0,0,0,0]};
+let cloudSpeed=.005,cloudX=1,cloudZ=.27,lastSky=0,fetching=false;
 let since,visits,wx,busy=false,noticeTimeout,offset=0;
 function whisper(){
  if(viewerOpen()||document.hidden)return;
@@ -76,12 +76,38 @@ function kind(code){
  if(code>=95)return '雷雨';
  return '—';
 }
+// Open-Meteo precipitation is an accumulation over current.interval seconds.
+function conditions(c){
+ const code=c?.weather_code,tag=kind(code),fog=code===45||code===48;
+ const rate=Math.max(0,c?.precipitation||0)*3600/(c?.interval>0?c.interval:900);
+ const snow=tag.includes('雪')||(!tag.includes('雨')&&rate>0&&c?.temperature_2m<=0);
+ const wet=!snow&&(tag.includes('雨')||rate>0);
+ const fallback=({51:.09,53:.15,55:.24,56:.13,57:.23,61:.26,63:.51,65:.82,71:.22,73:.45,75:.82,77:.21,80:.32,81:.59,82:.91,85:.38,86:.76,95:.68,96:.78,99:.94})[code]||.24;
+ const amount=rate>0?clamp(.065+.32*Math.log1p(rate*1.6),.07,1):fallback;
+ const cover=clamp((c?.cloud_cover??([4,28,63,97][code]??52))/100,fog?.94:wet||snow?.63:0,1);
+ return {fog,rate,rain:wet?amount:0,flakes:snow?amount:0,cover,tag:wet&&!tag.includes('雨')?'有雨':snow&&!tag.includes('雪')?'雪':tag};
+}
+// Keep the previous wet surface during a dry spell, including on a return visit.
+let film;
+try{film=JSON.parse(localStorage.getItem('cf3.stone'))}catch{}
+function surface(now,rain,cover,speed,temp){
+ const drying=clamp(94-38*(1-cover)*sh.climate[0]-speed*3-.95*(temp-8),18,115);
+ let wet=film&&now>=film.at&&now-film.at<7200000?film.value*Math.max(0,1-(now-film.at)/(60000*film.minutes)):0;
+ if(rain>0){
+  wet=Math.max(wet,.21+.79*Math.sqrt(rain));
+  if(!film||now-film.at>55000||film.value!==wet){
+   film={at:now,minutes:drying,value:wet};
+   try{localStorage.setItem('cf3.stone',JSON.stringify(film))}catch{}
+  }
+ }
+ return Number.isFinite(wet)?clamp(wet,0,1):0;
+}
 function refresh(){
  const date=toShanghai(Date.now()+offset),month=+date.slice(5,7);
  solar(date);
- const c=wx?.current,code=c?.weather_code,tag=kind(code),wet=tag.includes('雨'),snow=tag.includes('雪');
- const amount=clamp(.27+(c?.precipitation||0)*.24,.27,1);
- sh.climate.splice(1,3,clamp((c?.cloud_cover??52)/100,(wet||snow) ? .75 : 0,1),wet?amount:0,snow?amount:0);
+ const now=Date.now()+offset,c=wx?.current;
+ const {fog,rate,rain,flakes,cover,tag}=conditions(c);
+ sh.climate.splice(1,3,cover,rain,flakes);
  const view=study();
  live.hidden=!view;
  if(view){
@@ -89,10 +115,15 @@ function refresh(){
   solar('2026-12-29T'+view[0]+':00.000Z');
   sh.climate.splice(1,3,...view.slice(1,4));
  }
- const speed=c?.wind_speed_10m||0;
- sh.wind[0]=Math.sin((c?.wind_direction_10m||0)*Math.PI/180)*Math.min(.62,speed*.08);
- if(view)sh.wind[0]=.23;
- cloudSpeed=.004+Math.min(9,speed)*.00085;
+ const speed=view?3.5:Math.max(0,c?.wind_speed_10m||0);
+ const az=(view?300:c?.wind_direction_10m??0)*Math.PI/180;
+ // Wind bearings indicate the source. World +X is east and +Z south.
+ cloudX=Math.sin(az);cloudZ=-Math.cos(az);
+ sh.wind[0]=-cloudX*Math.min(.69,speed*.076);
+ sh.weather[1]=view?Math.sqrt(sh.climate[2]):surface(now,rain,cover,speed,c?.temperature_2m??12);
+ sh.weather[2]=view?0:fog?.84:rain*.34+flakes*.28;
+ sh.weather[3]=cloudZ*Math.min(.45,speed*.045);
+ cloudSpeed=.0015+Math.min(14,speed)*.0012;
  const daylight=sh.climate[0],haze=sh.climate[1];
  sh.pal=['rgb('+[134+35*haze,168+12*haze,194].map(v=>Math.round(22+daylight*(v-22))).join(',')+')','#efece5','#aaa69d'];
  put('almanac',date.slice(0,10).replaceAll('-',' . ')+'　'+season(month)+'季');
@@ -114,23 +145,30 @@ function refresh(){
    row(isToday?'今日':'明日',kind(daily.weather_code[i])+(daily.wind_speed_10m_max[i]>=8?' · 有风':''),Math.round(daily.temperature_2m_min[i])+'° — '+Math.round(daily.temperature_2m_max[i])+'°');
    if(isToday&&daily.sunrise[i])list.dataset.sun='日出 '+daily.sunrise[i].slice(-5)+'　日落 '+daily.sunset[i].slice(-5);
   });
-  row(list.dataset.sun||'','预报 '+c.time.slice(11,16));
+  if(rate>0)row('近时段降水',(+c.precipitation.toFixed(2))+' mm / '+Math.round((c.interval||900)/60)+' 分钟');
+  row(list.dataset.sun||'',(now-wx.at>1200000?'缓存 ':'曲阜路附近 · ')+c.time.slice(11,16));
  }
  paint();frameKey=softSignature='';
 }
+function fresh(data){
+ const age=Date.now()+offset-data?.at;
+ const stamp=Date.parse(data?.current?.time+'+08:00');
+ return Math.abs(age)<2700000&&Math.abs(Date.now()+offset-stamp)<3600000&&Number.isFinite(data?.current?.weather_code)&&Number.isFinite(data?.current?.temperature_2m)&&data?.daily?.time?.length;
+}
 async function forecast(){
- if(document.hidden)return;
+ if(document.hidden||fetching)return;
+ fetching=true;
  try{
-  if(!wx){try{const old=JSON.parse(localStorage.getItem('cf3.forecast'));if(old?.current&&old.daily?.time&&Math.abs(Date.now()+offset-old.at)<5400000){wx=old;refresh()}}catch{}}
+  if(!wx){try{const old=JSON.parse(localStorage.getItem('cf3.forecast'));if(fresh(old)){wx=old;refresh()}}catch{}}
   let data=await fetch(host+'/api/weather',{signal:AbortSignal.timeout(8500),credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).catch(()=>null);
-  if(!data?.current){
+  if(!fresh(data)){
    const url='https://api.open-meteo.com/v1/forecast?latitude=31.244&longitude=121.475&timezone=Asia%2FShanghai&forecast_days=2&wind_speed_unit=ms&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation&daily=weather_code,temperature_2m_min,temperature_2m_max,wind_speed_10m_max,sunrise,sunset';
    data=await fetch(url,{signal:AbortSignal.timeout(6500),referrerPolicy:'no-referrer'}).then(r=>r.json());
    data.at=Date.now()+offset;
   }
-  if(!data?.daily?.time?.length||!Number.isFinite(data.current?.temperature_2m))throw Error();
+  if(!fresh(data))throw Error();
   wx=data;try{localStorage.setItem('cf3.forecast',JSON.stringify(data))}catch{}
- }catch{if(!wx||Date.now()+offset-wx.at>5400000)wx=null}
+ }catch{if(!fresh(wx))wx=null}finally{fetching=false}
  refresh();
 }
 const paper=document.createElement('canvas');
@@ -249,13 +287,14 @@ sh.tick=t=>{
  if(!document.hidden&&!reduceMotion.matches&&!viewerOpen()&&z>240&&Math.cos(yaw)<.25){
   const dt=t-lastSky;
   if(dt>=125){
-   sh.wind[1]+=Math.min(dt,250)*.001*cloudSpeed;
+   const drift=Math.min(dt,250)*.001*cloudSpeed;
+   sh.wind[1]+=drift*cloudX;sh.weather[0]+=drift*cloudZ;
    lastSky=t;frameKey=softSignature='';
   }
  }else lastSky=t;
  sh.precipitating=!!(sh.climate[2]||sh.climate[3])&&!reduceMotion.matches&&!viewerOpen()&&z>240&&Math.cos(yaw)<.35;
  if(sh.precipitating&&t-lastRain>=60){
-  sh.wind[2]=t/1000;lastRain=t;frameKey='';
+  sh.wind[2]+=Math.min(t-lastRain,120)*.001;lastRain=t;frameKey=softSignature='';
  }
 };
 if(host)window.addEventListener('cf3:counted',e=>{
